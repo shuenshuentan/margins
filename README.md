@@ -22,7 +22,7 @@ Progress is saved on the phone only (localStorage).
 
 ## Design notes
 
-Inspired by Alright Studio: one grotesk typeface (Inter Tight), big grey statement headlines with the key words in black, a thin sticky bar that names what you're looking at, lots of white space, and one loud moment: the red typewriter wordmark. Handwriting (Caveat) appears only as margin notes, like notes in a textbook.
+Index × Flow: Inter Tight only, Module 1 split into five flat colour bands (Value, Strategy, Roles, Change, Tools) joined by soft wavy edges. Organic pebbles shrink as you learn each part. Study screens fill the screen with the part's colour, a big soft shape behind the question, and a black panel with a wavy top for actions. Inspired by Alright Studio.
 
 ## Files
 
