@@ -96,6 +96,8 @@ main{max-width:640px;margin:0 auto}
 .pan p{margin:0;font-size:15px;line-height:1.45}
 .go{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:12px;padding:14px 20px;border-radius:30px;background:#fff;color:#111;font-weight:500;font-size:17px}
 .go:disabled{opacity:.35}
+.hm{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;min-height:48px;margin-top:10px;font-size:15px;font-weight:500;color:#a8a8a8}
+.hm.lt{color:var(--sub);margin:24px 0 calc(24px + env(safe-area-inset-bottom))}
 .fld{width:100%;padding:14px 16px;border:0;border-radius:24px;background:rgba(255,255,255,.75);color:#111;font-size:18px}
 textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 </style>
@@ -157,9 +159,11 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 </style>
 <section id="index" class="view" hidden>
   <p class="st"><b>Exam index.</b> Type what the question says.</p>
+  <p class="lab" style="padding:12px 18px 0;line-height:1.45">Each row: the <b style="color:var(--ink);font-weight:600">topic</b>, then in grey the <b style="color:var(--ink);font-weight:600">cue words</b> a question uses for it, and the <b style="color:var(--ink);font-weight:600">textbook page</b> on the right. Type or paste words from the question. Best match comes first.</p>
   <input id="q" type="search" placeholder="buyer power, 3Es, Basel…" autocomplete="off" aria-label="Search the index">
   <p class="lab" id="ixN"></p>
   <ul class="ix" id="ix"></ul>
+  <a class="hm lt" href="#home" style="margin-top:0"><span aria-hidden="true">←</span> Back to home</a>
 </section>
 
 </main>
@@ -178,6 +182,8 @@ const BIG='M120 30 C 230 -20, 380 40, 360 170 C 340 300, 220 380, 120 330 C 30 2
 const blob=c=>`<svg class="blob" viewBox="0 0 420 380" aria-hidden="true"><path d="${BIG}" fill="${c}"/></svg>`;
 const PILL='M14 6 C 120 -2, 260 4, 352 10 C 370 14, 368 52, 350 58 C 250 66, 110 62, 16 58 C -2 54, -4 10, 14 6 Z';
 const pill=(c='#111')=>`<svg viewBox="0 0 366 64" preserveAspectRatio="none" aria-hidden="true"><path d="${PILL}" fill="${c}"/></svg>`;
+
+const HM=(c='')=>`<a class="hm ${c}" href="#home"><span aria-hidden="true">←</span> Back to home</a>`;
 
 /* ---------- content: SMA Module 1 (from the study outline) ---------- */
 const PARTS=[
@@ -257,7 +263,7 @@ const ACTS=[
 {id:'drills',w:'Drills.',d:'Alpha, Basel, payback',m:{T:3,D:1}},
 {id:'bcg',w:'BCG.',d:'Place the products',m:{D:3,T:1}},
 {id:'order',w:'Sort.',d:'Cycles and centres',m:{D:2,T:2,W:1}},
-{id:'cards',w:'Post-its.',d:CARDS.length+' cards',m:{W:3,S:3,T:1}}];
+{id:'cards',w:'Post-its.',d:'All '+CARDS.length+', every part',m:{W:3,S:3,T:1}}];
 const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
 /* ---------- routing ---------- */
@@ -309,10 +315,10 @@ const scr=(bg,deep,inner)=>`<div class="scr" style="background:${bg}">${blob(dee
 function chkStart(){ck={n:0,pref:{D:0,S:0,W:0,T:0},rate:{},recall:{}};const p=store.get('profile',null);p?chkResult(p):chkIntro()}
 function chkIntro(){$('#chk').innerHTML=scr('var(--bg)','var(--soft)',`<p class="st" style="padding-top:30px"><b>What kind of learner are you?</b> Let's test it on Module 1, not guess.</p>
  <div style="margin-top:auto;color:var(--ink)">${[['5 questions','how you like to study'],['4 tiny lessons','draw, say, write, do'],['4 from memory','which one actually stuck']].map(r=>`<div class="row" style="border-color:var(--line);padding:12px 18px"><span class="w" style="font-size:28px">${r[0]}</span><small style="color:var(--sub)">${r[1]}</small></div>`).join('')}</div>
- <div class="pan">${wave(2,'#111')}<p>My guess, from how you've studied so far: a Writer who draws. Recall counts double, so the result is what stuck, not what you say you like.</p><button class="go" id="go">Start <span>→</span></button></div>`);
+ <div class="pan">${wave(2,'#111')}<p>My guess, from how you've studied so far: a Writer who draws. Recall counts double, so the result is what stuck, not what you say you like.</p><button class="go" id="go">Start <span>→</span></button>${HM()}</div>`);
  $('#go').onclick=()=>chkPref(0)}
 function chkPref(i){if(i>=PREF.length)return chkTaste(0);const[q,o]=PREF[i];
- $('#chk').innerHTML=scr('var(--B)','light-dark(#e4e4df,#262626)',`${prog(ck.n)}<div class="hd" style="color:var(--ink)"><span>About you</span><span>${i+1} / ${PREF.length}</span></div><p class="q" style="color:var(--ink)">${q}</p><div class="opts">${o.map(([m,t])=>`<button class="opt" data-m="${m}" style="color:var(--ink)">${pill('var(--ink)')}<span>${t}</span></button>`).join('')}</div>`);
+ $('#chk').innerHTML=scr('var(--B)','light-dark(#e4e4df,#262626)',`${prog(ck.n)}<div class="hd" style="color:var(--ink)"><span>About you</span><span>${i+1} / ${PREF.length}</span></div><p class="q" style="color:var(--ink)">${q}</p><div class="opts">${o.map(([m,t])=>`<button class="opt" data-m="${m}" style="color:var(--ink)">${pill('var(--ink)')}<span>${t}</span></button>`).join('')}</div>${HM('lt')}`);
  $('#chk').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.classList.add('pick');b.style.color='var(--bg)';ck.pref[b.dataset.m]++;ck.n++;setTimeout(()=>chkPref(i+1),260)})}
 function chkTaste(i){if(i>=TASTE.length)return chkRecall(0);const L=TASTE[i];let ok=false;
  const names=['Star','Question mark','Cash cow','Dog'];let task='';
@@ -321,7 +327,7 @@ function chkTaste(i){if(i>=TASTE.length)return chkRecall(0);const L=TASTE[i];let
  if(L.kind==='write')task=`<div style="padding:6px 18px 0"><textarea class="fld" id="tw" placeholder="Economy is… Efficiency is… Effectiveness is…" aria-label="Your own words"></textarea></div>`;
  if(L.kind==='num')task=`<div style="padding:6px 18px 0;display:grid;grid-template-columns:1fr auto;gap:8px"><input class="fld" id="tn" inputmode="numeric" placeholder="$" aria-label="Shortfall in dollars"><button class="go" id="tc" style="margin:0;width:auto">Check</button></div><p id="tm" style="margin:8px 18px 0;font-weight:500"></p>`;
  $('#chk').innerHTML=scr(L.bg,L.deep,`${prog(ck.n)}<div class="hd"><span>Lesson ${i+1} / 4 · ${MODES[L.m][0]}</span><span>Module 1</span></div><p class="q">${L.t}</p><p style="margin:12px 18px 0;font-size:18px;line-height:1.4">${L.body}</p>${L.task?`<p style="margin:16px 18px 0;font-weight:600">${L.task}</p>`:''}${task}
- <div class="pan" style="margin-top:auto">${wave(i,'#111')}<p>How well did that stick?</p><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Barely','Some','Locked in'].map((t,j)=>`<button data-r="${j}">${t}</button>`).join('')}</div><button class="go" id="nx" disabled>Next <span>→</span></button></div>`);
+ <div class="pan" style="margin-top:auto">${wave(i,'#111')}<p>How well did that stick?</p><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))">${['Barely','Some','Locked in'].map((t,j)=>`<button data-r="${j}">${t}</button>`).join('')}</div><button class="go" id="nx" disabled>Next <span>→</span></button>${HM()}</div>`);
  const C=$('#chk'),done=()=>{$('#nx').disabled=!(ok&&ck.rate[L.m]!=null)};
  if(L.kind==='grid')C.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{const r=+b.dataset.j===L.ans;b.classList.add(r?'good':'bad');b.innerHTML=names[b.dataset.j];if(r){ok=true;done()}});
  if(L.kind==='said')$('#said').onclick=e=>{e.currentTarget.classList.add('pick');ok=true;done()};
@@ -330,7 +336,7 @@ function chkTaste(i){if(i>=TASTE.length)return chkRecall(0);const L=TASTE[i];let
  C.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{C.querySelectorAll('[data-r]').forEach(x=>x.classList.remove('k'));b.classList.add('k');ck.rate[L.m]=+b.dataset.r;done()});
  $('#nx').onclick=()=>{ck.n++;chkTaste(i+1)}}
 function chkRecall(i){if(i>=RECALL.length)return chkScore();const[m,q,o,a]=RECALL[i];
- $('#chk').innerHTML=scr('var(--E)','#ffd21f',`${prog(ck.n)}<div class="hd"><span>From memory</span><span>${i+1} / 4</span></div><p class="q">${q}</p><div class="opts">${o.map((t,j)=>`<button class="opt" data-j="${j}">${pill()}<span>${t}</span></button>`).join('')}</div>`);
+ $('#chk').innerHTML=scr('var(--E)','#ffd21f',`${prog(ck.n)}<div class="hd"><span>From memory</span><span>${i+1} / 4</span></div><p class="q">${q}</p><div class="opts">${o.map((t,j)=>`<button class="opt" data-j="${j}">${pill()}<span>${t}</span></button>`).join('')}</div><div style="padding:0 18px">${HM('lt')}</div>`);
  $('#chk').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const r=+b.dataset.j===a;b.classList.add(r?'right':'wrong');if(!r)$('#chk').querySelectorAll('.opt')[a].classList.add('right');ck.recall[m]=r?1:0;ck.n++;setTimeout(()=>chkRecall(i+1),700)})}
 function chkScore(){const p={};Object.keys(MODES).forEach(k=>p[k]=ck.pref[k]*2+(ck.rate[k]||0)*1.5+(ck.recall[k]||0)*4);store.set('profile',p);chkResult(p)}
 function chkResult(p){const ks=Object.keys(MODES).sort((a,b)=>p[b]-p[a]),max=Math.max(...ks.map(k=>p[k]),1),sc=k=>Math.round(p[k]/max*100);
@@ -351,7 +357,7 @@ function cardShow(){cur=q[0];flipped=false;const c=CARDS[cur],P=PARTS[partOf(c[1
  $('#cards').innerHTML=scr(P.bg,P.deep,`<div class="hd" style="color:${P.fg}"><span>${P.w} ${KIND[c[0]].slice(0,-1)}</span><span>p. ${c[1]}</span></div>
  <div class="chips">${Object.entries(KIND).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!!filt[k]}">${n}</button>`).join('')}</div>
  <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card" style="color:${P.fg}"><p class="face" id="face">${c[2]}</p><p class="tip" id="tip">Tap to flip</p></div>
- <div class="pan">${wave(partOf(c[1]),'#111')}<p style="opacity:.7">${learned.length} of ${CARDS.length} learned${cardPart!=null?' · '+P.w.slice(0,-1)+' only':''}</p><div class="two"><button id="again">Again</button><button id="got" class="k">Got it</button></div></div>`);
+ <div class="pan">${wave(partOf(c[1]),'#111')}<p style="opacity:.7">${(()=>{const ids=CARDS.map((x,j)=>j).filter(j=>cardPart==null||partOf(CARDS[j][1])===cardPart);return ids.filter(j=>learned.includes(j)).length+' of '+ids.length+' learned'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div class="two"><button id="again">Again</button><button id="got" class="k">Got it</button></div>${HM()}</div>`);
  if(P.k==='C')$('#cards .chips').querySelectorAll('button').forEach(b=>{if(b.getAttribute('aria-pressed')==='false'){b.style.background='rgba(255,255,255,.15)';b.style.color='var(--Ci)'}});
  const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Tap to flip'};
  $('#card').onclick=flip;$('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
@@ -363,7 +369,7 @@ function cardShow(){cur=q[0];flipped=false;const c=CARDS[cur],P=PARTS[partOf(c[1
 let si=0,picked=[];
 function ordStart(){picked=[];const s=SEQS[si],P=PARTS[s.c];
  $('#order').innerHTML=scr(P.bg,P.deep,`<div class="hd" style="color:${P.fg}"><span>Sort · ${si+1} / ${SEQS.length}</span><span>${s.p}</span></div><p class="q" style="color:${P.fg}">${s.t}. <span>Tap in order.</span></p><div class="slots" id="slots"></div><div class="pool" id="pool"></div>
- <div class="pan" style="margin-top:auto">${wave(si,'#111')}<p id="ordMsg">Four steps. Tap them in the order they happen.</p><div class="two"><button id="ordReset">Start over</button><button id="ordNext" class="k">Next</button></div></div>`);
+ <div class="pan" style="margin-top:auto">${wave(si,'#111')}<p id="ordMsg">Four steps. Tap them in the order they happen.</p><div class="two"><button id="ordReset">Start over</button><button id="ordNext" class="k">Next</button></div>${HM()}</div>`);
  $('#pool').innerHTML=[...s.i].sort(()=>Math.random()-.5).map(t=>`<button>${t}</button>`).join('');
  slotDraw();$('#pool').querySelectorAll('button').forEach(b=>b.onclick=()=>{picked.push(b.textContent);b.remove();slotDraw()});
  $('#ordReset').onclick=ordStart;$('#ordNext').onclick=()=>{si=(si+1)%SEQS.length;ordStart()}}
@@ -377,24 +383,27 @@ function bcgStart(){$('#bcg').innerHTML=scr('var(--E)','#ffd21f',`<div class="hd
  <div class="mx"><div class="ax v" style="grid-row:1/3"><span>low</span><span>growth</span><span>high</span></div>
  ${[['Star','hold the lead'],['Question mark','build or drop'],['Cash cow','milk it'],['Dog','divest']].map(([n,s])=>`<button data-q="${n}">${n}<small>${s}</small></button>`).join('')}
  <div></div><div class="ax" style="grid-column:2/4"><span>HIGH</span><span>market share</span><span>low</span></div></div>
- <div class="pan" style="margin-top:auto">${wave(4,'#111')}<p id="bcgMsg">Share runs high on the left to low on the right. That's the trap.</p></div>`);
+ <div class="pan" style="margin-top:auto">${wave(4,'#111')}<p id="bcgMsg">Share runs high on the left to low on the right. That's the trap.</p>${HM()}</div>`);
  $('#bcg').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=PRODS[pi][1];if(b.dataset.q===a){b.classList.add('good');$('#bcgMsg').textContent='Yes, a '+a.toLowerCase()+'.';pi=(pi+1)%PRODS.length;setTimeout(bcgStart,1000)}else{b.classList.add('bad');$('#bcgMsg').textContent='Check the share axis: high share is on the left.'}})}
 
 /* ---------- drills ---------- */
 let di=0,score=0;
 function drillStart(){di=0;score=0;drillShow()}
 function drillShow(){if(di>=DRILLS.length){const b=store.get('best',0);if(score>b)store.set('best',score);
-  $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<p class="q" style="padding-top:40px">${score} of ${DRILLS.length}. <span>${score===DRILLS.length?'Those marks are yours now.':'Run it again tomorrow. Spacing does the work.'}</span></p><div class="pan" style="margin-top:auto">${wave(1,'#111')}<button class="go" id="dr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Home <span>→</span></a></div>`);$('#dr').onclick=drillStart;return}
+  $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<p class="q" style="padding-top:40px">${score} of ${DRILLS.length}. <span>${score===DRILLS.length?'Those marks are yours now.':'Run it again tomorrow. Spacing does the work.'}</span></p><div class="pan" style="margin-top:auto">${wave(1,'#111')}<button class="go" id="dr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#dr').onclick=drillStart;return}
  const[k,t]=DRILLS[di];
  $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<div class="hd"><span>${k}</span><span>${di+1} / ${DRILLS.length}</span></div><p class="q">${t}</p>
  <div style="padding:22px 18px 0;display:grid;grid-template-columns:1fr auto;gap:8px"><input class="fld" id="da" inputmode="decimal" placeholder="Your answer" aria-label="Your answer"><button class="go" id="dc" style="margin:0;width:auto;background:#111;color:#fff">Check</button></div>
- <div class="pan" style="margin-top:auto">${wave(di,'#111')}<p id="dw">Work it on paper first, then type the number.</p></div>`);
+ <div class="pan" style="margin-top:auto">${wave(di,'#111')}<p id="dw">Work it on paper first, then type the number.</p>${HM()}</div>`);
  const go=()=>{const v=+$('#da').value.replace(/[^0-9.]/g,''),r=Math.abs(v-DRILLS[di][2])<.006;if(r)score++;$('#dc').disabled=true;
   $('#dw').innerHTML=`<b>${r?'Right.':'Not this time.'}</b> ${DRILLS[di][3]}`;$('#dw').insertAdjacentHTML('afterend','<button class="go" id="dn">Next <span>→</span></button>');$('#dn').onclick=()=>{di++;drillShow()}};
  $('#dc').onclick=go;$('#da').onkeydown=e=>{if(e.key==='Enter'&&!$('#dc').disabled)go()}}
 
 /* ---------- index ---------- */
-function ixRender(){const s=$('#q').value.toLowerCase().trim(),rows=IX.filter(r=>!s||(r[0]+' '+r[1]+' '+r[3]).toLowerCase().includes(s));
+const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
+function ixRender(){const s=$('#q').value.toLowerCase().trim(),ws=s.replace(/[^a-z0-9&\s-]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
+ const hay=r=>(r[0]+' '+r[1]+' '+r[3]).toLowerCase(),stem=w=>w.length>4?w.replace(/(ing|ers|er|es|s|ed)$/,''):w;
+ const rows=!s?IX:ws.length?IX.map(r=>{const h=hay(r);let n=h.includes(s)?99:0;ws.forEach(w=>{if(h.includes(stem(w)))n+=w.length>3?2:1});return[r,n]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
  $('#ixN').textContent=rows.length+' of '+IX.length+' topics';
  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
  $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${esc(r[0])}</em><span class="pg">${r[2]}</span></li>`).join('')}
