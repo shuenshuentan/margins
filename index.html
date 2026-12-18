@@ -58,7 +58,7 @@ main{max-width:640px;margin:0 auto}
 
 <!-- HOME -->
 <style>
-#home .st{padding-bottom:40px}
+#home .st{padding-bottom:18px}
 .band{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:118px;padding:8px 18px 14px;color:#111}
 .band .w{font-size:clamp(50px,15vw,64px);line-height:.9;letter-spacing:-.05em;font-weight:500}
 .band .m{display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.3;text-align:right;flex:none}
@@ -72,13 +72,14 @@ main{max-width:640px;margin:0 auto}
 </style>
 <section id="home" class="view">
   <p class="st"><b>Module 1, in five parts.</b> The bigger the pebble, the more work left.</p>
+  <a class="d5" id="d5" href="#daily"><span id="d5T">Daily 5 · 3 min</span><span aria-hidden="true">→</span></a>
   <div id="bands"></div>
   <div class="set">
     <svg class="wv" viewBox="0 0 390 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C 80 2, 160 6, 230 18 C 300 28, 350 14, 390 6 L 390 26 L 0 26 Z" fill="#111"></path></svg>
     <h2>Your set <span id="setNote">default order</span></h2>
     <div id="acts"></div>
     <a class="chk" href="#check"><span id="chkT">How do you learn best? 3 min</span><span aria-hidden="true">→</span></a>
-    <p style="font-size:13px;color:#a8a8a8;margin:16px 0 0">Streak <b id="sStreak" style="color:#fff">1</b> day · best drill <b id="sBest" style="color:#fff">–</b> · saved on this phone only</p>
+    <p style="font-size:13px;color:#a8a8a8;margin:16px 0 0">Daily 5 streak <b id="sStreak" style="color:#fff">0</b> · best drill <b id="sBest" style="color:#fff">–</b> · saved on this phone only</p>
   </div>
 </section>
 
@@ -152,13 +153,26 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 
 <!-- CASES -->
 <style>
-#cases .q{font-size:clamp(21px,5.8vw,25px);line-height:1.25;letter-spacing:-.02em;padding-top:22px}
-#cases .ask{margin:0;padding:14px 18px 0;font-size:clamp(22px,6.4vw,28px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
-#cases .opt{font-size:17px;line-height:1.25;padding:12px 20px;min-height:58px}
-#cases .opt svg{display:block}
-#cases .opt.wrong svg path{fill:#fff}#cases .opt.wrong span{text-decoration:line-through}
+#cases .q,.q.cs{font-size:clamp(21px,5.8vw,25px);line-height:1.25;letter-spacing:-.02em;padding-top:22px}
+.ask{margin:0;padding:14px 18px 0;font-size:clamp(22px,6.4vw,28px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
+:is(#cases,#daily,#boss) .opt{font-size:17px;line-height:1.25;padding:12px 20px;min-height:58px}
+:is(#cases,#daily,#boss) .opt svg{display:block}
+:is(#cases,#daily,#boss) .opt.wrong svg path{fill:#fff}:is(#cases,#daily,#boss) .opt.wrong span{text-decoration:line-through}
 </style>
 <section id="cases" class="view" hidden></section>
+<style>
+.three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}
+.three button{min-height:56px;border-radius:30px;text-align:center;font-weight:500;font-size:16px;background:#fff;color:#111}
+.three button[data-r="0"]{background:var(--pk)}.three button.k{background:var(--gr)}
+.fld.say{min-height:84px;font-size:17px}
+.ansx{margin:0;padding:18px 18px 0;font-size:clamp(20px,5.6vw,24px);line-height:1.25;letter-spacing:-.02em;font-weight:500}
+.ansx small{display:block;margin-top:10px;font-size:14px;font-weight:400;opacity:.7}
+.d5{display:flex;justify-content:space-between;align-items:center;margin:0 18px 40px;padding:16px 20px;border-radius:30px;background:var(--E);color:#111;font-weight:500;font-size:17px}
+.d5.done{background:var(--soft);color:var(--sub)}
+.band .clr{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+</style>
+<section id="daily" class="view" hidden></section>
+<section id="boss" class="view" hidden></section>
 <!-- DRILLS -->
 <section id="drills" class="view" hidden></section>
 
@@ -305,9 +319,37 @@ const CASES=[
 ['p. 39','A company asks whether cars and motorcycles are one industry before running its industry analysis.','Why does this matter?',['A wrong definition can miss links or key differences','It only matters for the BCG matrix','Industries are always defined globally','It decides the company\'s tax rate'],'Industry analysis starts by defining the industry. Too narrow can miss links across products and markets. Too broad can miss important differences. If they are separate industries, each needs its own strategy.'],
 ['p. 33','A retailer finds that storing stock in a warehouse costs a lot and customers don\'t pay any more for it.','In value chain terms, the storage is…',['A non-value-adding activity to minimise','A primary activity to expand','A linkage to strengthen','A distinctive capability'],'Non-value-adding means customers don\'t compensate the organisation for the cost. The book\'s own example is storing inventory. Minimise or eliminate it, for example with a JIT system (p. 34).']];
 
+const BOSSES=[
+{t:'FreshCo\'s price war',s:'FreshCo, a supermarket chain, wants more market share. The plan: slash prices on milk and bread, and push dairy farmers to accept much lower prices. Shareholders love the idea. Farmer groups are already in the news.',q:[
+['p. 3','Which stakeholder group are the dairy farmers?',['Suppliers','Customers','Community groups','Regulators'],'They supply FreshCo\'s inputs. The seven groups: shareholders, lenders, customers, suppliers, employees, regulators, community groups.'],
+['p. 5','From society\'s viewpoint (Fig 1.4), what\'s the main risk?',['Producers can\'t stay viable','Prices rise for shoppers','Less choice of brands','Higher staff turnover'],'Fig 1.4: massive discounting to gain share gives consumers a small saving, at the expense of producers who can\'t remain viable.'],
+['p. 4','When would the plan be "truly valuable"?',['Economic value for FreshCo AND sustainable value for society','Whenever profit rises','When shareholders approve it','When market share passes 50%'],'The p. 4 test: value must be economic for the organisation and sustainable for society.'],
+['p. 5','What should the management accountant bring to the decision?',['Forward-looking external information','Last year\'s job costing','The audited financial statements','A tax reconciliation'],'SMA is forward-looking and external: trends in costs, prices, market share, competitors and suppliers.']]},
+{t:'SkyHop\'s empty seats',s:'SkyHop runs a regional airline. Its new strategy was to add routes, but half the seats on new routes fly empty and January revenue came in 20% under budget. Head office blames the routes. Station managers say they never saw the plan.',q:[
+['p. 10','Why do empty seats hurt a service business so much?',['Unused capacity is lost forever','Seats lose value over time','Services are easy to store','Tickets are tangible'],'Services are intangible, can\'t be stored, are unique each time, and unused capacity is lost forever.'],
+['p. 7','Station managers never saw the plan. Where did the strategy most likely fail?',['Implementation','Analysis','Planning and choice','Evaluation'],'Strategy usually fails at implementation: a poor link between the strategic and operational levels.'],
+['p. 7','Scanning SkyHop\'s internal and external environment happens at which stage?',['Strategic analysis','Strategy implementation','Strategy evaluation','Planning and choice'],'Strategic analysis scans both environments. SWOT is the well-established tool for it.'],
+['p. 9','SkyHop cuts its revenue target for Feb–March. Which control approach is that?',['Changing the target','Changing the course to the target','Improving coordination','Ignoring the variance'],'Alpha\'s three control moves: change the target, change the course to the target (e.g. price and volume), improve coordination.']]},
+{t:'Priya joins marketing',s:'Priya, a management accountant, is moved into the marketing team as a business partner. Within months she is setting the campaign strategy and also signing off the campaign\'s spending controls. Next week she presents the results to the board.',q:[
+['p. 13','What is the biggest risk in Priya\'s set-up?',['Loss of independence and objectivity','Too little marketing knowledge','Too much time with finance','Weak spreadsheet skills'],'The overseer view: deep involvement risks independence, conflicts of interest and time pressure.'],
+['p. 13','What fix does the book suggest?',['Separate control roles from strategy roles','Move Priya back to finance','Ban MAs from projects','Let marketing sign off its own controls'],'Give different accountants different roles: some focus on compliance and control, others on performance and strategy.'],
+['p. 14','Signing off spending controls makes Priya which IFAC role?',['Preserver of value','Creator of value','Enabler of value','Reporter of value'],'Preservers protect value through risk management, controls and compliance.'],
+['p. 14','Presenting persuasively to the board is which IAESB skill?',['Interpersonal and communication','Intellectual','Personal','Organisational'],'Interpersonal and communication: communicate clearly, negotiate, listen, resolve conflict.']]},
+{t:'Threadline goes global',s:'Threadline, an Australian clothing brand, moves sewing to its own new factory in Vietnam and pays a logistics firm to run its warehouses. An audit finds a supplier\'s dye plant has blocked fire exits. The board asks what to tell investors.',q:[
+['p. 29','Threadline\'s own factory in Vietnam is…',['Offshoring','Outsourcing','Franchising','A joint venture'],'Offshoring: your own activities in an overseas location. Outsourcing: another organisation does the work.'],
+['p. 29','Paying a logistics firm to run the warehouses is…',['Outsourcing','Offshoring','Vertical integration','A strategic alliance'],'Warehousing and logistics are classic outsourced activities, freeing the firm to focus where it creates most value.'],
+['p. 27','The fire exits: what does the APESB Code require of the MA?',['Act in the public interest and raise it','Leave it to the supplier','Only report the cost impact','Wait for the next audit'],'Members must act in the public interest. Ignoring serious WHS issues (Rana Plaza, Example 1.9) breaches the principles.'],
+['p. 26','Reporting factory conditions, good and bad, to investors is…',['Social reporting','Environmental reporting','Management reporting','Financial reporting'],'Social reporting covers positive and negative social impact, including conditions of work.']]},
+{t:'BrewBox\'s next move',s:'BrewBox sells coffee pods with 35% share of a market growing 2% a year. It has just launched a canned cold brew into a fast-growing market where it has a tiny share. Two supermarkets buy 70% of its pods, and the government has announced a sugar tax.',q:[
+['p. 38','In the BCG matrix, the coffee pods are a…',['Cash cow','Star','Question mark','Dog'],'High share, low growth. Use the cash to fund newer products.'],
+['p. 38','The cold brew is a…',['Question mark','Star','Cash cow','Dog'],'Low share in a high-growth market. Invest to build share or drop it.'],
+['p. 39','The two supermarkets point to which of Porter\'s forces?',['Customers (buyer power)','Suppliers','New entrants','Substitutes'],'A few buyers with a big share of sales means high buyer power. Quantify it: number of buyers and their share.'],
+['p. 41','The sugar tax goes under which PEST heading?',['Political (and legal)','Social','Economic','Technological'],'Regulation is the key issue on the political and legal side of PEST.']]}];
+
 /* ---------- learner modes and activities ---------- */
 const MODES={T:['Doer','var(--gr)','You remember what you got right or wrong. Drills and quizzes first.'],D:['Drawer','var(--bl)','You remember shape and position. Sorting and the BCG matrix first.'],W:['Writer','var(--E)','You remember what you put into words. Post-its first.'],S:['Talker','var(--pk)','You remember what you say out loud. Post-its with their memory tricks first.']};
 const ACTS=[
+{id:'boss',w:'Bosses.',d:'',m:{T:2,D:1,W:1,S:1}},
 {id:'cases',w:'Cases.',d:CASES.length+' exam-style scenarios',m:{T:3,W:1,S:1}},
 {id:'drills',w:'Drills.',d:'Alpha, Basel, payback',m:{T:3,D:1}},
 {id:'bcg',w:'BCG.',d:'Place the products',m:{D:3,T:1}},
@@ -316,30 +358,31 @@ const ACTS=[
 const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
 /* ---------- routing ---------- */
-const VIEWS=['home','check','cards','cases','order','bcg','drills','index'];
+const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index'];
 let cardPart=null;
-const CTX={home:()=>`<b>SMA</b> ${store.get('learned',[]).length} / ${CARDS.length}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics'};
+const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics'};
 function route(){let h=location.hash.slice(1);cardPart=null;
   const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
+  const bm=h.match(/^boss(?:-([a-e]))?$/);if(bm){const all=store.get('boss',{});bp=bm[1]?'abcde'.indexOf(bm[1]):Math.max(0,BOSSES.findIndex((x,i)=>!((all[PARTS[i].k]||0)>=x.q.length-1)));h='boss'}
   const v=VIEWS.includes(h)?h:'home';
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
   document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
   $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);
-  ({home,check:chkStart,cards:cardStart,cases:caseStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
+  ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
 addEventListener('hashchange',route);
 
 /* ---------- home ---------- */
-function home(){const p=store.get('profile',null),learned=store.get('learned',[]);
-  $('#bands').innerHTML=PARTS.map((P,i)=>{const ids=CARDS.map((c,j)=>j).filter(j=>partOf(CARDS[j][1])===i),done=ids.filter(j=>learned.includes(j)).length,left=1-done/ids.length;
-    return `<a class="band" href="#part-${P.k.toLowerCase()}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${P.k} · ${done}/${ids.length}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
-  const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null;
+function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
+  $('#bands').innerHTML=PARTS.map((P,i)=>{const[done,n]=heldIn(i),left=1-done/n,clr=(bossB[P.k]||0)>=BOSSES[i].q.length-1;
+    return `<a class="band" href="#part-${P.k.toLowerCase()}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${clr?'<span class="clr">Cleared</span>':''}${P.k} · ${done}/${n}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
+  const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null,cleared=BOSSES.filter((x,i)=>(bossB[PARTS[i].k]||0)>=x.q.length-1).length;
   $('#setNote').textContent=p?'ordered for a '+MODES[top][0]:'default order';
-  $('#acts').innerHTML=r.map((a,i)=>`<a class="row${i===0&&p?' top':''}" href="#${a.id}"><span class="w">${a.w}</span><small>${a.d}</small></a>`).join('');
+  $('#acts').innerHTML=r.map((a,i)=>`<a class="row${i===0&&p?' top':''}" href="#${a.id}"><span class="w">${a.w}</span><small>${a.id==='boss'?cleared+' of 5 parts cleared':a.d}</small></a>`).join('');
   $('#chkT').textContent=p?'You\'re a '+MODES[top][0]+'. Retake the check':'How do you learn best? 3 min';
-  const today=new Date().toDateString(),days=store.get('days',{last:today,n:1});
-  if(days.last!==today){const y=new Date(Date.now()-864e5).toDateString();days.n=days.last===y?days.n+1:1;days.last=today}store.set('days',days);
-  $('#sStreak').textContent=days.n;const b=store.get('best',null);$('#sBest').textContent=b==null?'–':b+'/'+DRILLS.length;}
+  const d5=store.get('d5',null),did=d5&&d5.day===today()&&d5.done,n=streak();
+  $('#d5').classList.toggle('done',!!did);$('#d5T').textContent=did?'Daily 5 done today. '+n+' day'+(n===1?'':'s')+' in a row':'Daily 5 · 3 min'+(n?' · keep your '+n+'-day streak':'');
+  $('#sStreak').textContent=n;const b=store.get('best',null);$('#sBest').textContent=b==null?'–':b+'/'+DRILLS.length;}
 
 /* ---------- learner check ---------- */
 const PREF=[
@@ -400,20 +443,20 @@ function chkResult(p){const ks=Object.keys(MODES).sort((a,b)=>p[b]-p[a]),max=Mat
 
 /* ---------- cards ---------- */
 let q=[],cur,filt={y:1,p:1,g:1},flipped=false;
-function cardStart(){const learned=store.get('learned',[]);
- q=CARDS.map((c,i)=>i).filter(i=>filt[CARDS[i][0]]&&(cardPart==null||partOf(CARDS[i][1])===cardPart)).sort((a,b)=>learned.includes(a)-learned.includes(b)||Math.random()-.5);
+function cardStart(){const m=mem();
+ q=CARDS.map((c,i)=>i).filter(i=>filt[CARDS[i][0]]&&(cardPart==null||partOf(CARDS[i][1])===cardPart)).sort((a,b)=>held('c'+a,m)-held('c'+b,m)||Math.random()-.5);
  if(!q.length){filt={y:1,p:1,g:1};return cardStart()}cardShow()}
-function cardShow(){cur=q[0];flipped=false;const c=CARDS[cur],P=PARTS[partOf(c[1])],learned=store.get('learned',[]);
+function cardShow(){cur=q[0];flipped=false;const c=CARDS[cur],P=PARTS[partOf(c[1])];
  $('#cards').innerHTML=scr(P.bg,P.deep,`<div class="hd" style="color:${P.fg}"><span>${P.w} ${KIND[c[0]].slice(0,-1)}</span><span>p. ${c[1]}</span></div>
  <div class="chips">${Object.entries(KIND).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!!filt[k]}">${n}</button>`).join('')}</div>
- <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card" style="color:${P.fg}"><p class="face" id="face">${c[2]}</p><p class="tip" id="tip">Tap to flip</p></div>
- <div class="pan">${wave(partOf(c[1]),'#111')}<p style="opacity:.7">${(()=>{const ids=CARDS.map((x,j)=>j).filter(j=>cardPart==null||partOf(CARDS[j][1])===cardPart);return ids.filter(j=>learned.includes(j)).length+' of '+ids.length+' learned'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div class="two"><button id="again">Again</button><button id="got" class="k">Got it</button></div>${HM()}</div>`);
+ <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card" style="color:${P.fg}"><p class="face" id="face">${c[2]}</p><p class="tip" id="tip">Say it out loud, then tap to flip</p></div>
+ <div class="pan">${wave(partOf(c[1]),'#111')}<p style="opacity:.7" id="cw">${(()=>{const[h,n]=heldIn(cardPart);return h+' of '+n+' held'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div id="rateBox"><button class="go" id="flipB">Show answer <span>→</span></button></div>${cardPart!=null?`<a class="go" href="#boss-${P.k.toLowerCase()}" style="background:none;color:#fff;border:1px solid #333">Boss case: ${P.w.slice(0,-1)} <span>→</span></a>`:''}${HM()}</div>`);
  if(P.k==='C')$('#cards .chips').querySelectorAll('button').forEach(b=>{if(b.getAttribute('aria-pressed')==='false'){b.style.background='rgba(255,255,255,.15)';b.style.color='var(--Ci)'}});
- const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Tap to flip'};
+ const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Say it out loud, then tap to flip';if(flipped&&$('#flipB')){$('#rateBox').innerHTML=RATE;$('#cw').textContent='How close were you?';$('#rateBox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate('c'+cur,r);const x=q.shift();if(r===0)q.splice(Math.min(3,q.length),0,x);else q.push(x);cardShow()})}};
+ $('#flipB').onclick=flip;
  $('#card').onclick=flip;$('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
  $('#cards .chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt[b.dataset.k]=filt[b.dataset.k]?0:1;if(!Object.values(filt).some(Boolean))filt[b.dataset.k]=1;cardStart()});
- $('#got').onclick=()=>{const l=store.get('learned',[]);if(!l.includes(cur))l.push(cur);store.set('learned',l);q.push(q.shift());cardShow()};
- $('#again').onclick=()=>{store.set('learned',store.get('learned',[]).filter(x=>x!==cur));const x=q.shift();q.splice(Math.min(3,q.length),0,x);cardShow()};}
+}
 
 /* ---------- order ---------- */
 let si=0,picked=[];
@@ -436,20 +479,76 @@ function bcgStart(){$('#bcg').innerHTML=scr('var(--E)','#ffd21f',`<div class="hd
  <div class="pan" style="margin-top:auto">${wave(4,'#111')}<p id="bcgMsg">Share runs high on the left to low on the right. That's the trap.</p>${HM()}</div>`);
  $('#bcg').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=PRODS[pi][1];if(b.dataset.q===a){b.classList.add('good');$('#bcgMsg').textContent='Yes, a '+a.toLowerCase()+'.';pi=(pi+1)%PRODS.length;setTimeout(bcgStart,1000)}else{b.classList.add('bad');$('#bcgMsg').textContent='Check the share axis: high share is on the left.'}})}
 
+/* ---------- memory: spaced review in boxes. Nailed moves a card up a box, blank sends it back to box 0. ---------- */
+const INT=[1,1,3,7,14,30];
+const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
+function mem(){let m=store.get('srs',null);if(!m){m={};const t=today();store.get('learned',[]).forEach(i=>m['c'+i]={b:1,d:t+1});store.set('srs',m)}return m}
+function rate(id,r){const m=mem(),t=today(),s=m[id]||{b:0};const b=r===2?Math.min(s.b+1,5):r===1?Math.max(s.b,1):0;m[id]={b,d:t+(r===2?INT[b]:1)};store.set('srs',m)}
+const held=(id,m=mem())=>{const s=m[id];return !!s&&s.b>0&&today()<=s.d+INT[s.b]};
+const pageNo=p=>parseInt(String(p).replace(/^\D+/,''));
+const partOfId=id=>partOf(id[0]==='c'?CARDS[+id.slice(1)][1]:pageNo(CASES[+id.slice(1)][0]));
+const heldIn=i=>{const m=mem(),ids=CARDS.map((c,j)=>'c'+j).filter(id=>i==null||partOfId(id)===i);return[ids.filter(id=>held(id,m)).length,ids.length]};
+function streak(){const s=store.get('dstreak',{last:-9,n:0});return s.last>=today()-1?s.n:0}
+
+/* ---------- say it, then check: shared card and case screens ---------- */
+const RATE=`<div class="three"><button data-r="0">Blank</button><button data-r="1">Close</button><button data-r="2" class="k">Nailed it</button></div>`;
+const say=ph=>`<textarea class="fld say" placeholder="${ph}" aria-label="Your answer"></textarea>`;
+// one case, three steps: answer from memory, then the options, then why. done(right) is called on Next.
+function caseRun(el,i,head,bg,deep,fg,done){const[pg,sit,ask,opts,why]=CASES[i],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+ el.innerHTML=scr(bg,deep,`${head}<p class="q cs" style="color:${fg}">${sit}</p><p class="ask" style="color:${fg}">${ask}</p><div id="sayBox" style="padding:16px 18px 0">${say('Say it or type it before you see the options')}</div><div class="opts" id="ops" hidden>${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
+ <div class="pan" style="margin-top:auto">${wave(i,'#111')}<p id="cw">Answer from memory first. It's what the exam asks you to do.</p><button class="go" id="show">Show options <span>→</span></button>${HM()}</div>`);
+ let fin=false;
+ el.querySelector('#show').onclick=()=>{el.querySelector('#sayBox').hidden=true;el.querySelector('#ops').hidden=false;el.querySelector('#show').remove();el.querySelector('#cw').textContent='Did your answer match one of these? Pick it.'};
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const r=b.dataset.j==='0';
+  b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');rate('s'+i,r?2:0);
+  el.querySelector('#cw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>`;el.querySelector('#cw').insertAdjacentHTML('afterend','<button class="go" id="cn">Next <span>→</span></button>');el.querySelector('#cn').onclick=()=>done(r)})}
+
+/* ---------- Daily 5 ---------- */
+function dailyPick(){const m=mem(),t=today(),ids=[...CARDS.map((c,i)=>'c'+i),...CASES.map((c,i)=>'s'+i)];
+ const due=ids.filter(id=>m[id]&&m[id].d<=t).sort((a,b)=>m[a].d-m[b].d||m[a].b-m[b].b);
+ const fresh=ids.filter(id=>!m[id]).sort(()=>Math.random()-.5),pick=due.slice(0,4),used=new Set(pick.map(partOfId));
+ for(const id of fresh){if(pick.length>=5)break;if(!used.has(partOfId(id))||used.size>=5){pick.push(id);used.add(partOfId(id))}}
+ for(const id of [...due.slice(4),...fresh,...ids.filter(id=>m[id]).sort((a,b)=>m[a].d-m[b].d)]){if(pick.length>=5)break;if(!pick.includes(id))pick.push(id)}
+ return pick.sort(()=>Math.random()-.5)}
+let dd;
+function dailyStart(){const t=today(),s=store.get('d5',null);dd=s&&s.day===t?s:{day:t,ids:dailyPick(),i:0,ok:0,done:false};store.set('d5',dd);dailyShow()}
+function dailyShow(){const el=$('#daily');
+ if(dd.i>=dd.ids.length){if(!dd.done){dd.done=true;const s=store.get('dstreak',{last:-9,n:0}),t=today();if(s.last!==t){s.n=s.last===t-1?s.n+1:1;s.last=t;store.set('dstreak',s)}}store.set('d5',dd);
+  const n=streak();el.innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>Daily 5</span><span>done</span></div><p class="q" style="padding-top:34px">${dd.ok} of 5 held. <span>${n} day${n===1?'':'s'} in a row.</span></p><p class="cs" style="padding:18px 18px 0;margin:0;font-size:17px;line-height:1.4">Blanks come back tomorrow. Anything you nailed comes back later, just before you'd forget it. Skip a few days and the pebbles on the home screen grow back.</p>
+  <div class="pan" style="margin-top:auto">${wave(3,'#111')}<button class="go" id="more">5 more for extra practice <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);
+  $('#more').onclick=()=>{dd={day:today(),ids:dailyPick(),i:0,ok:0,done:true};store.set('d5',dd);dailyShow()};return}
+ const id=dd.ids[dd.i],P=PARTS[partOfId(id)],head=`<div class="hd" style="color:${P.fg}"><span>Daily 5 · ${dd.i+1} / 5 · ${P.w.slice(0,-1)}</span><span>${id[0]==='c'?'p. '+CARDS[+id.slice(1)][1]:CASES[+id.slice(1)][0]}</span></div><div class="prog">${dd.ids.map((x,j)=>`<i class="${j<dd.i?'on':''}" style="${P.k==='C'?'background:'+(j<dd.i?'var(--Ci)':'rgba(255,255,255,.25)'):''}"></i>`).join('')}</div>`;
+ const next=ok=>{if(ok)dd.ok++;dd.i++;store.set('d5',dd);dailyShow()};
+ if(id[0]==='s')return caseRun(el,+id.slice(1),head,P.bg,P.deep,P.fg,next);
+ const c=CARDS[+id.slice(1)];
+ el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg};font-size:clamp(28px,8.4vw,38px)">${c[2]}</p><div id="sayBox" style="padding:18px 18px 0">${say('Say it out loud or type it')}</div><p class="ansx" id="ans" hidden style="color:${P.fg}">${c[3]}${c[4]?`<small>${c[4]}</small>`:''}</p>
+ <div class="pan" style="margin-top:auto">${wave(dd.i,'#111')}<p id="dw">Get it out of your head first, even if it's rough.</p><button class="go" id="show">Show answer <span>→</span></button>${HM()}</div>`);
+ $('#show').onclick=()=>{$('#sayBox').hidden=true;$('#ans').hidden=false;$('#show').outerHTML=RATE;$('#dw').textContent='How close were you?';
+  $('#daily').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate(id,r);next(r===2)})}}
+
+/* ---------- boss cases ---------- */
+let bp=0,bq=0,bs=0;
+function bossStart(){bq=-1;bs=0;bossShow()}
+function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[P.k],head=`<div class="hd" style="color:${P.fg}"><span>Boss case · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):(bq+1)+' / '+B.q.length}</span></div>`;
+ if(bq<0){el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg}">${B.t}.</p><p class="cs" style="color:${P.fg};padding:18px 18px 0;margin:0;font-size:19px;line-height:1.4">${B.s}</p>
+  <div class="pan" style="margin-top:auto">${wave(bp,'#111')}<p>${B.q.length} linked questions. Get ${B.q.length-1} or more to clear ${P.w.slice(0,-1)}.</p><button class="go" id="bgo">Start <span>→</span></button>${HM()}</div>`);$('#bgo').onclick=()=>{bq=0;bossShow()};return}
+ if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});if(all[P.k]==null||bs>all[P.k])all[P.k]=bs;store.set('boss',all);
+  const nx=BOSSES.findIndex((x,i)=>i!==bp&&!((all[PARTS[i].k]||0)>=BOSSES[i].q.length-1));
+  el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg};padding-top:34px">${bs} of ${B.q.length}. <span>${win?P.w.slice(0,-1)+' cleared.':'Not cleared yet. You need '+need+'.'}</span></p>
+  <div class="pan" style="margin-top:auto">${wave(bp,'#111')}<button class="go" id="bre">${win?'Play again':'Try again'} <span>↻</span></button>${nx>=0?`<a class="go" href="#boss-${'abcde'[nx]}" style="background:var(--E)">Next boss: ${PARTS[nx].w.slice(0,-1)} <span>→</span></a>`:''}<a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#bre').onclick=bossStart;return}
+ const[pg,ask,opts,why]=B.q[bq],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);let fin=false;
+ el.innerHTML=scr(P.bg,P.deep,`${head}<p class="cs" style="color:${P.fg};padding:16px 18px 0;margin:0;font-size:14px;line-height:1.4;opacity:.75">${B.s}</p><p class="ask" style="color:${P.fg}">${ask}</p><div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
+ <div class="pan">${wave(bq,'#111')}<p id="bw">Pick one.</p>${HM()}</div>`);
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const r=b.dataset.j==='0';if(r)bs++;b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');
+  $('#bw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>`;$('#bw').insertAdjacentHTML('afterend','<button class="go" id="bn">Next <span>→</span></button>');$('#bn').onclick=()=>{bq++;bossShow()}})}
+
 /* ---------- cases ---------- */
 let cq=[],cx=0,cs=0;
 function caseStart(){cq=CASES.map((c,j)=>j).sort(()=>Math.random()-.5);cx=0;cs=0;caseShow()}
 function caseShow(){const bg='var(--pk)',deep='#ff86b6';
  if(cx>=cq.length){const b=store.get('cbest',0);if(cs>b)store.set('cbest',cs);
   $('#cases').innerHTML=scr(bg,deep,`<p class="q" style="padding-top:40px;font-size:clamp(32px,10vw,44px);line-height:1.03;letter-spacing:-.04em">${cs} of ${cq.length}. <span>${cs===cq.length?'Every scenario applied.':'Go again tomorrow. The order changes each time.'}</span></p><div class="pan" style="margin-top:auto">${wave(2,'#111')}<button class="go" id="cr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#cr').onclick=caseStart;return}
- const[pg,sit,ask,opts,why]=CASES[cq[cx]],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
- $('#cases').innerHTML=scr(bg,deep,`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${pg}</span></div><p class="q">${sit}</p><p class="ask">${ask}</p>
- <div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
- <div class="pan">${wave(cx,'#111')}<p id="cw">Pick one. Then read why, and say the reason out loud.</p>${HM()}</div>`);
- $('#cases').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if($('#cases').dataset.done==='1')return;$('#cases').dataset.done='1';const r=b.dataset.j==='0';if(r)cs++;
-  b.classList.add(r?'right':'wrong');if(!r)$('#cases').querySelector('.opt[data-j="0"]').classList.add('right');
-  $('#cw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why}`;$('#cw').insertAdjacentHTML('afterend','<button class="go" id="cn">Next <span>→</span></button>');$('#cn').onclick=()=>{cx++;caseShow()}});
- $('#cases').dataset.done='0'}
+ caseRun($('#cases'),cq[cx],`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${CASES[cq[cx]][0]}</span></div>`,bg,deep,'#111',r=>{if(r)cs++;cx++;caseShow()})}
 
 /* ---------- drills ---------- */
 let di=0,score=0;

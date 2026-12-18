@@ -1,6 +1,6 @@
 // Offline support: the page itself is fetched fresh whenever there's signal (network-first),
 // and falls back to the saved copy offline. Icons and other files are cache-first.
-const V = 'margins-v8';
+const V = 'margins-v9';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' }))))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim())));
