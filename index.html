@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Margins</title>
 <meta name="claude:search" content="Margins is a phone-first study app for the CPA Australia Strategic Management Accounting module. Module 1 is split into five colour bands with wavy edges and pebbles that shrink as you learn. You take a learner check, flip post-it flashcards, answer exam-style scenario questions, sort sequences, place products on a BCG matrix, run number drills and search an exam index. Big grotesk type, flat colour fields and soft organic shapes.">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -21,7 +21,13 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mid:light-dark(#8a8a8a,#8d8d8d);--sub:light-dark(#5e5e5e,#a8a8a8);--line:light-dark(#e6e6e3,#262626);--soft:light-dark(#f1f1ee,#1c1c1c);--A:#ff3b1f;--B:light-dark(#f1f1ee,#1e1e1e);--C:light-dark(#111,#f1f1ee);--Ci:light-dark(#fff,#111);--D:#c9e3ff;--E:#ffe46b;--pk:#ff9fc6;--gr:#a9e5a0;--bl:#9fcaff}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%}
+*{touch-action:manipulation}
+/* study screens are locked: the page itself never scrolls or bounces */
+html.lock,html.lock body{height:100%;overflow:hidden}
+html.lock .scr{height:calc(100dvh - 48px - env(safe-area-inset-top));min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html.lock .scr::-webkit-scrollbar{display:none}
 button,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none;min-height:44px;text-align:left}
 a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid var(--A);outline-offset:2px}
@@ -317,6 +323,7 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
   const v=VIEWS.includes(h)?h:'home';
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
+  document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
   $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);
   ({home,check:chkStart,cards:cardStart,cases:caseStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
@@ -467,6 +474,9 @@ function ixRender(){const s=$('#q').value.toLowerCase().trim(),ws=s.replace(/[^a
  $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${esc(r[0])}</em><span class="pg">${r[2]}</span></li>`).join('')}
 $('#q').oninput=ixRender;
 
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTap<300&&!e.target.closest('input,textarea'))e.preventDefault();lastTap=n},{passive:false});
 route();
 if('serviceWorker' in navigator&&location.protocol==='https:'&&!location.hostname.endsWith('claude.ai')){const had=!!navigator.serviceWorker.controller;let re=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!re){re=true;location.reload()}});
