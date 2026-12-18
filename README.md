@@ -7,6 +7,7 @@ Module 1 of Strategic Management Accounting is loaded; more modules get added as
 
 - **Learner check** (3 min): 5 preference questions, 4 tiny lessons (draw / say / write / do), then 4 recall questions. Recall counts double, so the result is based on what actually stuck.
 - **Post-it deck**: flashcards in the same colour key as the paper post-its (yellow = definitions, pink = lists, green = exam moves, blue = section tabs).
+- **Cases**: 22 exam-style scenarios with four options each, covering SWOT, PEST/PESTEL, CSFs, SMA vs traditional MA, CSR and GRI reporting, EMA, ethics and which tool fits which task. Each answer explains why and gives the textbook page.
 - **Sequences**: tap the steps into order (strategy cycle, Alpha's control loop, responsibility centres, PLC, business cycle).
 - **BCG sorter**: place products in the matrix, with the high-share-on-the-left trap built in.
 - **Number drills**: Alpha shortfall, Basel basis points, Ferguson Plarre payback.

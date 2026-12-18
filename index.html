@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Margins</title>
-<meta name="claude:search" content="Margins is a phone-first study app for the CPA Australia Strategic Management Accounting module. Module 1 is split into five colour bands with wavy edges and pebbles that shrink as you learn. You take a learner check, flip post-it flashcards, sort sequences, place products on a BCG matrix, run number drills and search an exam index. Big grotesk type, flat colour fields and soft organic shapes.">
+<meta name="claude:search" content="Margins is a phone-first study app for the CPA Australia Strategic Management Accounting module. Module 1 is split into five colour bands with wavy edges and pebbles that shrink as you learn. You take a learner check, flip post-it flashcards, answer exam-style scenario questions, sort sequences, place products on a BCG matrix, run number drills and search an exam index. Big grotesk type, flat colour fields and soft organic shapes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -144,6 +144,15 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 </style>
 <section id="bcg" class="view" hidden></section>
 
+<!-- CASES -->
+<style>
+#cases .q{font-size:clamp(21px,5.8vw,25px);line-height:1.25;letter-spacing:-.02em;padding-top:22px}
+#cases .ask{margin:0;padding:14px 18px 0;font-size:clamp(22px,6.4vw,28px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
+#cases .opt{font-size:17px;line-height:1.25;padding:12px 20px;min-height:58px}
+#cases .opt svg{display:block}
+#cases .opt.wrong svg path{fill:#fff}#cases .opt.wrong span{text-decoration:line-through}
+</style>
+<section id="cases" class="view" hidden></section>
 <!-- DRILLS -->
 <section id="drills" class="view" hidden></section>
 
@@ -214,7 +223,16 @@ const CARDS=[
 ['p',36,'PLC: cash and profit by stage','Intro: heavy investment. Growth: highest profit. Maturity: cash up, profit down. Decline: cash may go negative.',''],
 ['p',38,'BCG: the four boxes','Star (high growth, high share), Question mark (high growth, low share), Cash cow (low growth, high share), Dog (low, low).','Share runs high → low'],
 ['p',39,'Porter\'s five forces','New entrants, Substitutes, Customers, Suppliers, Existing rivals.','New Students Can Score Excellently'],
-['p',41,'Business cycle: 4 phases','Boom, Recession, Depression, Recovery.','']];
+['p',41,'Business cycle: 4 phases','Boom, Recession, Depression, Recovery.',''],
+['g',8,'Strategic vs operational management (Table 1.1)','Strategic: survival, organisation-wide, long-term, non-routine, ambiguous, manages CSFs. Operational: specific operations, short/medium term, routine, no ambiguity, tactical.','CSFs live on the strategic side'],
+['p',12,'Table 1.2: traditional MA → SMA','Job/process costing → product costing + ABC/ABM. Budgets → life cycle analysis (social + environmental). Variance analysis → value chain analysis. Financial data → financial, operational, qualitative + competitor + industry data.','Inside-looking → outside-looking'],
+['p',26,'3 kinds of reporting MAs prepare','Environmental (impact on environment), Social (positive and negative social impact, incl. work conditions), Sustainability (economic + environmental + social; GRI).','Sustainability = the other two + economic'],
+['y',27,'What is EMA?','Environmental management accounting: tracks physical flows (materials, water, energy, waste, emissions) and environmental costs, not just financial transactions.','Kilograms as well as dollars'],
+['y',34,'SWOT in one line','Internal: Strengths, Weaknesses. External: Opportunities, Threats. Use strengths to exploit opportunities while managing weaknesses and threats.','SW inside, OT outside'],
+['g',35,'Distinctive vs reproducible capabilities','Distinctive (patents, brands, supplier relationships, licences) can give a sustainable advantage. Reproducible (most technical capabilities) can be copied.','Resource-based theory; core competency = what you do better'],
+['g',35,'Which tool for which question?','PLC + BCG: product portfolio. Porter\'s five forces: industry. PEST: wider external environment. SWOT pulls them together.',''],
+['p',41,'PEST and its variants','PEST: Political, Economic, Social, Technological. SLEPT adds Legal. PESTEL adds Environmental. STEEPLED adds Education and Demographics.','Each one adds to the last'],
+['g',41,'CSR: damage control or strategy?','Strategy. Porter and Kramer (2006): find social and environmental consequences, spot opportunities that help both society and the firm, choose CSR initiatives.','']];
 const partOf=p=>p<=5?0:p<=10?1:p<=14?2:p<=31?3:4;
 const KIND={y:'Definitions',p:'Lists',g:'Exam moves'};
 const SEQS=[
@@ -257,9 +275,34 @@ const IX=[
 ['new entrants, barriers to entry, substitutes, supplier power','Porter\'s five forces','39–40',''],['PEST, PESTEL, regulation, deregulation','PEST and variants','40–41',''],
 ['Porter and Kramer, CSR strategy','CSR as strategic opportunity','41',''],['boom, recession, business cycle, scenarios','Business cycle','41–42','Ex 1.14']];
 
+const CASES=[
+['pp. 34–35','A boutique hotel\'s staff get glowing reviews. A budget chain is about to open next door.','In the hotel\'s SWOT, the new budget chain is a…',['Threat','Opportunity','Weakness','Strength'],'External and harmful, so a threat. Strengths and weaknesses are internal (S, W). Opportunities and threats come from outside (O, T). The good staff are a strength.'],
+['p. 35','A bakery has a patented recipe and a ten-year exclusive deal with its flour mill. Its ovens are standard and any rival could buy them.','Under resource-based theory, the patent and the supplier deal are…',['Distinctive capabilities','Reproducible capabilities','Core weaknesses','External opportunities'],'Only distinctive capabilities (patents, strong brands, supplier relationships, government licences) give a sustainable advantage. The ovens are reproducible: most technical capabilities can be copied.'],
+['p. 35','You must pick tools for a SWOT. One looks at the product portfolio, one at the industry, one at the wider environment.','Which pairing is right?',['PLC & BCG: portfolio. Five forces: industry. PEST: environment','BCG: industry. PEST: portfolio. Five forces: environment','PEST: portfolio. PLC: industry. BCG: environment','Five forces: portfolio. BCG: environment. PLC: industry'],'The book says it straight: PLC and the BCG matrix analyse the product portfolio, Porter\'s five forces analyses the industry, and PEST addresses the external environment.'],
+['pp. 37–38','A product sits in a shrinking market and has never really taken off. Product life cycle analysis assumes every product grows and matures.','Which tool does NOT make that assumption?',['BCG matrix','Product life cycle','PEST analysis','Value chain analysis'],'BCG has no time element and doesn\'t assume all products grow and mature. Some never reach growth (dogs), some grow but never dominate (question marks). Used together, the two give a fuller picture.'],
+['pp. 39–40','Your client supplies Australian supermarkets. Coles and Woolworths sell 60–70% of the country\'s groceries.','Which tool best frames how much power they hold over your client?',['Porter\'s five forces','BCG matrix','Product life cycle','SWOT strengths list'],'Buyer power is Force 3 of Porter\'s five forces. The book uses this exact example: two buyers with most of the market means buyer power is high. Quantify it: how many buyers, and each one\'s share.'],
+['p. 40','A small software firm sells a niche tool. One of its suppliers is a global tech giant, and there is no other supplier for that input.','Why is the supplier powerful here?',['It is much larger and has no substitute','It buys large quantities from the firm','It can switch suppliers cheaply','It is a new entrant'],'Suppliers have power when they are much larger than the buyer, can integrate forward, have no alternatives, or provide an input that matters to the buyer\'s value. Buying large quantities is a source of customer power, not supplier power.'],
+['pp. 40–41','The government announces it will ban vape sales to anyone under 21.','In a PEST analysis, this belongs under…',['Political (and legal)','Economic','Social','Technological'],'Regulation is the key issue on the political and legal side. The book\'s example: tobacco and alcohol can\'t be sold to minors.'],
+['p. 41','Two quarters of negative GDP growth are reported and unemployment is rising.','Which PEST factor is this, and what issue does it raise?',['Economic: the business cycle','Social: CSR','Political: regulation','Technological: big data'],'The business cycle is the economic dimension. Two quarters of negative GDP growth is the usual definition of a recession. Plan for negative, zero, low and high growth scenarios.'],
+['p. 41','Your manager wants a PEST analysis that also covers legal and environmental factors, but not education or demographics.','What is it called?',['PESTEL','SLEPT','STEEPLED','SWOT'],'SLEPT adds Legal to PEST. PESTEL adds Environmental to SLEPT. STEEPLED adds Education and Demographics to PESTEL.'],
+['p. 8','A new CFO asks you to sort tasks into strategic and operational management.','Which one is strategic?',['Managing the organisation\'s critical success factors','Routine day-to-day activities','Short- to medium-term focus','Work with no ambiguity'],'Table 1.1: strategic management manages CSFs, is long-term, organisation-wide, non-routine, sometimes very ambiguous, and directly linked to survival. The other three describe operational management.'],
+['pp. 5, 12','A report compares your unit costs with estimates of competitors\' cost structures and industry trends.','This is typical of…',['Strategic management accounting','Traditional management accounting','Financial reporting','External audit'],'SMA is forward-looking and evaluates external information (costs, prices, market share, competitors, suppliers). Traditional management accounting focuses on internal information. Financial reporting and audit have a compliance focus.'],
+['p. 12','A firm moving to SMA asks what replaces its traditional variance analysis in Table 1.2.','Which pair is right?',['Variance analysis → value chain analysis','Budgets → job costing','Financial data → variance analysis','Job costing → budgets'],'Table 1.2 pairs: job and process costing → product costing and ABC/ABM; budgets → life cycle analysis (incl. social and environmental costs); variance analysis → value chain analysis; financial data → financial, operational and qualitative data, competitor cost structures, industry and economy analysis.'],
+['p. 26','A mining company publishes one report on its economic, environmental and social impacts.','This is…',['Sustainability reporting','Environmental reporting','Social reporting','Management reporting'],'Sustainability reporting combines environmental and social information with economic performance. The GRI defines it as reporting publicly on economic, environmental and social impacts.'],
+['p. 26','A clothing label reports on conditions in its suppliers\' factories, including the problems it found.','This is…',['Social reporting','Environmental reporting','Sustainability reporting','Financial reporting'],'Social reporting acknowledges social impact, positive and negative, including the effect on employees (conditions of work) and on the community.'],
+['p. 27','A factory\'s accounting system records dollars only. The board wants kilograms of waste, litres of water and energy use tracked next to costs.','What should you set up?',['Environmental management accounting (EMA)','A standard accounting information system','More variance analysis','A BCG matrix'],'EMA systems capture physical flows (materials, water, energy, waste, emissions) as well as environmental costs. A standard AIS only captures financial transactions.'],
+['p. 41','The board treats CSR as public relations damage control.','What would Porter and Kramer (2006) say?',['Treat CSR as a strategic opportunity','Keep it as damage control','Leave CSR to the marketing team','Ignore it unless it\'s legally required'],'Porter and Kramer argue CSR affects competitive position. Their framework identifies social and environmental consequences, finds opportunities that benefit both society and the firm, and picks which CSR initiatives to pursue.'],
+['p. 27','The cheapest option is to move production to a country where factories have poor work health and safety. Your analysis only covers cost.','As the management accountant, you should…',['Put the WHS risk into the decision analysis','Report the cost saving only','Leave ethics to the board','Recommend the move since it\'s cheapest'],'APESB: act in the public interest, with integrity, objectivity, competence and due care, confidentiality and professional behaviour. Ignoring serious WHS issues (think Rana Plaza, Example 1.9) would breach this.'],
+['p. 32','Management has three possible strategies and asks you to rank them.','At the strategic planning and choice stage, Table 1.6 says use…',['Capital budgeting (DCF) and strategic costs/benefits','BSC results and product profitability','Competitor cost estimates','KPIs measuring success achieved'],'Table 1.6: internal analysis → BSC, PLC costing, product profitability. External analysis → competitor costs, supplier and customer intelligence. Planning and choice → DCF plus strategic costs/benefits. Implementation → timely costings and results. Evaluation → KPIs.'],
+['p. 32','A strategy was rolled out last year. The board asks whether it worked and whether the estimates were accurate.','Which strategic task is this?',['Strategic evaluation','Strategic implementation','External analysis','Strategic planning and choice'],'Evaluation: KPIs that measure the success achieved, and a review of the process itself (accurate estimates and costings, right performance measures and incentives).'],
+['p. 32','You collate the sales, production and logistics budgets so the three departments line up.','In Table 1.7, this operational task is…',['Coordinating','Planning','Controlling','Rewarding'],'Collating budgets allows coordination between departments. Planning uses budgets, forecasts and historical data. Controlling finds causes of variance. Rewarding measures performance as a basis for incentives.'],
+['p. 39','A company asks whether cars and motorcycles are one industry before running its industry analysis.','Why does this matter?',['A wrong definition can miss links or key differences','It only matters for the BCG matrix','Industries are always defined globally','It decides the company\'s tax rate'],'Industry analysis starts by defining the industry. Too narrow can miss links across products and markets. Too broad can miss important differences. If they are separate industries, each needs its own strategy.'],
+['p. 33','A retailer finds that storing stock in a warehouse costs a lot and customers don\'t pay any more for it.','In value chain terms, the storage is…',['A non-value-adding activity to minimise','A primary activity to expand','A linkage to strengthen','A distinctive capability'],'Non-value-adding means customers don\'t compensate the organisation for the cost. The book\'s own example is storing inventory. Minimise or eliminate it, for example with a JIT system (p. 34).']];
+
 /* ---------- learner modes and activities ---------- */
 const MODES={T:['Doer','var(--gr)','You remember what you got right or wrong. Drills and quizzes first.'],D:['Drawer','var(--bl)','You remember shape and position. Sorting and the BCG matrix first.'],W:['Writer','var(--E)','You remember what you put into words. Post-its first.'],S:['Talker','var(--pk)','You remember what you say out loud. Post-its with their memory tricks first.']};
 const ACTS=[
+{id:'cases',w:'Cases.',d:CASES.length+' exam-style scenarios',m:{T:3,W:1,S:1}},
 {id:'drills',w:'Drills.',d:'Alpha, Basel, payback',m:{T:3,D:1}},
 {id:'bcg',w:'BCG.',d:'Place the products',m:{D:3,T:1}},
 {id:'order',w:'Sort.',d:'Cycles and centres',m:{D:2,T:2,W:1}},
@@ -267,16 +310,16 @@ const ACTS=[
 const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
 /* ---------- routing ---------- */
-const VIEWS=['home','check','cards','order','bcg','drills','index'];
+const VIEWS=['home','check','cards','cases','order','bcg','drills','index'];
 let cardPart=null;
-const CTX={home:()=>`<b>SMA</b> ${store.get('learned',[]).length} / ${CARDS.length}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',index:()=>'<b>Index</b> 40 topics'};
+const CTX={home:()=>`<b>SMA</b> ${store.get('learned',[]).length} / ${CARDS.length}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics'};
 function route(){let h=location.hash.slice(1);cardPart=null;
   const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
   const v=VIEWS.includes(h)?h:'home';
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
   $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);
-  ({home,check:chkStart,cards:cardStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
+  ({home,check:chkStart,cards:cardStart,cases:caseStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
 addEventListener('hashchange',route);
 
 /* ---------- home ---------- */
@@ -385,6 +428,21 @@ function bcgStart(){$('#bcg').innerHTML=scr('var(--E)','#ffd21f',`<div class="hd
  <div></div><div class="ax" style="grid-column:2/4"><span>HIGH</span><span>market share</span><span>low</span></div></div>
  <div class="pan" style="margin-top:auto">${wave(4,'#111')}<p id="bcgMsg">Share runs high on the left to low on the right. That's the trap.</p>${HM()}</div>`);
  $('#bcg').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const a=PRODS[pi][1];if(b.dataset.q===a){b.classList.add('good');$('#bcgMsg').textContent='Yes, a '+a.toLowerCase()+'.';pi=(pi+1)%PRODS.length;setTimeout(bcgStart,1000)}else{b.classList.add('bad');$('#bcgMsg').textContent='Check the share axis: high share is on the left.'}})}
+
+/* ---------- cases ---------- */
+let cq=[],cx=0,cs=0;
+function caseStart(){cq=CASES.map((c,j)=>j).sort(()=>Math.random()-.5);cx=0;cs=0;caseShow()}
+function caseShow(){const bg='var(--pk)',deep='#ff86b6';
+ if(cx>=cq.length){const b=store.get('cbest',0);if(cs>b)store.set('cbest',cs);
+  $('#cases').innerHTML=scr(bg,deep,`<p class="q" style="padding-top:40px;font-size:clamp(32px,10vw,44px);line-height:1.03;letter-spacing:-.04em">${cs} of ${cq.length}. <span>${cs===cq.length?'Every scenario applied.':'Go again tomorrow. The order changes each time.'}</span></p><div class="pan" style="margin-top:auto">${wave(2,'#111')}<button class="go" id="cr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#cr').onclick=caseStart;return}
+ const[pg,sit,ask,opts,why]=CASES[cq[cx]],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+ $('#cases').innerHTML=scr(bg,deep,`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${pg}</span></div><p class="q">${sit}</p><p class="ask">${ask}</p>
+ <div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
+ <div class="pan">${wave(cx,'#111')}<p id="cw">Pick one. Then read why, and say the reason out loud.</p>${HM()}</div>`);
+ $('#cases').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if($('#cases').dataset.done==='1')return;$('#cases').dataset.done='1';const r=b.dataset.j==='0';if(r)cs++;
+  b.classList.add(r?'right':'wrong');if(!r)$('#cases').querySelector('.opt[data-j="0"]').classList.add('right');
+  $('#cw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why}`;$('#cw').insertAdjacentHTML('afterend','<button class="go" id="cn">Next <span>→</span></button>');$('#cn').onclick=()=>{cx++;caseShow()}});
+ $('#cases').dataset.done='0'}
 
 /* ---------- drills ---------- */
 let di=0,score=0;
