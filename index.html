@@ -368,9 +368,14 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
   document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
-  $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);
+  $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
   ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
 addEventListener('hashchange',route);
+/* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const toTop=()=>{window.scrollTo(0,0);document.querySelectorAll('.scr').forEach(e=>e.scrollTop=0)};
+addEventListener('load',()=>{toTop();requestAnimationFrame(toTop)});
+addEventListener('pageshow',e=>{if(e.persisted)toTop()});
 
 /* ---------- home ---------- */
 function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
