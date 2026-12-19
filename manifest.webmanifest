@@ -2,7 +2,7 @@
   "name": "Margins",
   "short_name": "Margins",
   "description": "CPA Australia study app: post-its, drills and an exam index, tailored to how you learn.",
-  "start_url": "./#home",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
