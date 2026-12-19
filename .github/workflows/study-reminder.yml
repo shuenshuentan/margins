@@ -1,0 +1,35 @@
+name: Daily study nudge
+
+# One push notification a day to the Margins app, at a random time.
+# Runs hourly through the window; scripts/send-reminder.mjs picks today's hour
+# (and a random minute within it) and stays quiet on every other run.
+on:
+  schedule:
+    - cron: '3 2-13 * * *'   # 10:03 to 21:03 in Singapore (UTC+8)
+  workflow_dispatch:
+    inputs:
+      now:
+        description: 'Send one now'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  nudge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install --no-save --no-package-lock web-push@3
+      - run: node scripts/send-reminder.mjs
+        env:
+          PUSH_SETUP: ${{ secrets.PUSH_SETUP }}
+          SEND_NOW: ${{ inputs.now }}
+          TZ_NAME: Asia/Singapore
+          START_HOUR: '10'
+          END_HOUR: '22'

@@ -79,6 +79,7 @@ main{max-width:640px;margin:0 auto}
     <h2>Your set <span id="setNote">default order</span></h2>
     <div id="acts"></div>
     <a class="chk" href="#check"><span id="chkT">How do you learn best? 3 min</span><span aria-hidden="true">→</span></a>
+    <a class="chk" href="#remind" style="margin-top:8px;background:#2b2b2b;color:#fff"><span id="remT">Daily study nudge · off</span><span aria-hidden="true">→</span></a>
     <p style="font-size:13px;color:#a8a8a8;margin:16px 0 0">Daily 5 streak <b id="sStreak" style="color:#fff">0</b> · best drill <b id="sBest" style="color:#fff">–</b> · saved on this phone only</p>
   </div>
 </section>
@@ -172,6 +173,7 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 .band .clr{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 </style>
 <section id="daily" class="view" hidden></section>
+<section id="remind" class="view" hidden></section>
 <section id="boss" class="view" hidden></section>
 <!-- DRILLS -->
 <section id="drills" class="view" hidden></section>
@@ -358,9 +360,9 @@ const ACTS=[
 const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
 /* ---------- routing ---------- */
-const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index'];
+const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index','remind'];
 let cardPart=null;
-const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics'};
+const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics',remind:()=>'<b>Nudge.</b> daily'};
 function route(){let h=location.hash.slice(1);cardPart=null;
   const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
   const bm=h.match(/^boss(?:-([a-e]))?$/);if(bm){const all=store.get('boss',{});bp=bm[1]?'abcde'.indexOf(bm[1]):Math.max(0,BOSSES.findIndex((x,i)=>!((all[PARTS[i].k]||0)>=x.q.length-1)));h='boss'}
@@ -369,13 +371,52 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
   $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
-  ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender})[v]();}
+  ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart})[v]();}
 addEventListener('hashchange',route);
 /* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
 const toTop=()=>{window.scrollTo(0,0);document.querySelectorAll('.scr').forEach(e=>e.scrollTop=0)};
 addEventListener('load',()=>{toTop();requestAnimationFrame(toTop)});
 addEventListener('pageshow',e=>{if(e.persisted)toTop()});
+
+/* ---------- daily nudge (web push) ----------
+   iPhone web apps can't schedule their own notifications, so a GitHub Action sends one push a day
+   at a random time. The keys are made on this phone; the setup code goes into a repo secret. */
+const REPO='shuenshuentan/margins';
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+async function remKeys(){let k=store.get('vapid',null);if(k)return k;
+  const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
+  k={pub:b64u(await crypto.subtle.exportKey('raw',kp.publicKey)),priv:(await crypto.subtle.exportKey('jwk',kp.privateKey)).d};
+  store.set('vapid',k);return k}
+async function remOn(){
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications were not allowed. Turn them on in Settings → Notifications → Margins, then try again.');
+  const reg=await navigator.serviceWorker.ready,k=await remKeys();
+  let sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(k.pub)});
+  store.set('push',{code:JSON.stringify({sub:sub.toJSON(),pub:k.pub,priv:k.priv}),at:today()});
+  reg.showNotification('Margins',{body:'Notifications work. One more step to get the daily nudge.',icon:'icon-192.png',tag:'study'})}
+async function remOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}store.set('push',null)}
+function remStart(){const on=store.get('push',null),ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  const sec=`https://github.com/${REPO}/settings/secrets/actions/new`,act=`https://github.com/${REPO}/actions/workflows/study-reminder.yml`;
+  const lnk='style="color:#fff;text-decoration:underline" target="_blank" rel="noopener"';
+  const rows=r=>`<div style="margin-top:auto;color:var(--ink)">${r.map(x=>`<div class="row" style="border-color:var(--line);padding:12px 18px"><span class="w" style="font-size:28px">${x[0]}</span><small style="color:var(--sub)">${x[1]}</small></div>`).join('')}</div>`;
+  let body,pan;
+  if(on){body=`<p class="st" style="padding-top:30px"><b>Nudge is on.</b> One a day, at a random time between 10 am and 10 pm.</p>${rows([['Copy the code','setup code below'],['Save on GitHub','secret called PUSH_SETUP'],['Send a test','Run workflow, tick the box']])}`;
+   pan=`<p>Open <a ${lnk} href="${sec}">New secret</a>, name it <b>PUSH_SETUP</b>, paste the code, save. Only needed once per phone. To test, open <a ${lnk} href="${act}">the reminder</a>, tap Run workflow and tick "Send one now".</p>
+   <button class="go" id="remCopy">Copy setup code <span>⧉</span></button><button class="hm" id="remOff">Turn the nudge off</button>${HM()}`}
+  else if(!standalone()&&/iP(hone|ad|od)/.test(navigator.userAgent)){body=`<p class="st" style="padding-top:30px"><b>Add Margins to your Home Screen first.</b> iPhone only sends notifications to web apps opened from there.</p>`;
+   pan=`<p>In Safari tap Share → Add to Home Screen, then open Margins from its icon and come back here.</p>${HM()}`}
+  else if(!ok){body=`<p class="st" style="padding-top:30px"><b>This phone can't get web notifications.</b> It needs iOS 16.4 or later.</p>`;
+   pan=`<p>Update iOS in Settings → General → Software Update, then try again.</p>${HM()}`}
+  else{body=`<p class="st" style="padding-top:30px"><b>A nudge to study, once a day.</b> At a random time between 10 am and 10 pm, so it never fades into the background.</p>${rows([['Allow it','tap below'],['Copy the code','one setup code'],['Save on GitHub','as a secret, once']])}`;
+   pan=`<p>Tapping the nudge opens your Daily 5.</p><button class="go" id="remGo">Turn on the nudge <span>→</span></button>${HM()}`}
+  $('#remind').innerHTML=scr('var(--bg)','var(--soft)',`${body}<div class="pan">${wave(3,'#111')}${pan}<p id="remMsg" style="margin-top:10px;color:#a8a8a8"></p></div>`);
+  const msg=t=>$('#remMsg').textContent=t;
+  const go=$('#remGo');if(go)go.onclick=async()=>{go.disabled=true;msg('Asking…');try{await remOn();remStart()}catch(e){go.disabled=false;msg(e.message||'Something went wrong. Try again.')}};
+  const cp=$('#remCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(on.code);msg('Copied. Now paste it into the PUSH_SETUP secret.')}catch(e){prompt('Copy this setup code:',on.code)}};
+  const off=$('#remOff');if(off)off.onclick=async()=>{await remOff();remStart()};}
 
 /* ---------- home ---------- */
 function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
@@ -387,6 +428,7 @@ function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
   $('#chkT').textContent=p?'You\'re a '+MODES[top][0]+'. Retake the check':'How do you learn best? 3 min';
   const d5=store.get('d5',null),did=d5&&d5.day===today()&&d5.done,n=streak();
   $('#d5').classList.toggle('done',!!did);$('#d5T').textContent=did?'Daily 5 done today. '+n+' day'+(n===1?'':'s')+' in a row':'Daily 5 · 3 min'+(n?' · keep your '+n+'-day streak':'');
+  $('#remT').textContent='Daily study nudge · '+(store.get('push',null)?'on':'off');
   $('#sStreak').textContent=n;const b=store.get('best',null);$('#sBest').textContent=b==null?'–':b+'/'+DRILLS.length;}
 
 /* ---------- learner check ---------- */
