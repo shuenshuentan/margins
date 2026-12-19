@@ -24,6 +24,19 @@ Progress is saved on the phone only (localStorage).
 2. Open the Pages URL in **Safari** on the iPhone.
 3. Tap **Share → Add to Home Screen**. It opens full-screen like an app and works offline after the first visit.
 
+## Daily study nudge
+
+One notification a day at a random time between 10 am and 10 pm (Singapore time). Tapping it opens the Daily 5.
+
+iPhone web apps can't schedule their own notifications, so a GitHub Action (`.github/workflows/study-reminder.yml`) sends a web push instead. Setup, once per phone:
+
+1. Open Margins **from the Home Screen icon** (iOS 16.4 or later), tap **Daily study nudge** on the home screen, then **Turn on the nudge** and allow notifications.
+2. Tap **Copy setup code**.
+3. On GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**, name `PUSH_SETUP`, paste, save.
+4. To test: **Actions → Daily study nudge → Run workflow**, tick **Send one now**.
+
+To change the window or time zone, edit `TZ_NAME`, `START_HOUR` and `END_HOUR` in the workflow. GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if the nudges stop.
+
 ## Design notes
 
 Index × Flow: Inter Tight only, Module 1 split into five flat colour bands (Value, Strategy, Roles, Change, Tools) joined by soft wavy edges. Organic pebbles shrink as you learn each part. Study screens fill the screen with the part's colour, a big soft shape behind the question, and a black panel with a wavy top for actions. Inspired by Alright Studio.
@@ -32,4 +45,5 @@ Index × Flow: Inter Tight only, Module 1 split into five flat colour bands (Val
 
 - `index.html`: the whole app (content, styles, logic)
 - `manifest.webmanifest`, `icon-*.png`: home-screen app settings and icon
-- `sw.js`: offline cache
+- `sw.js`: offline cache and notification handling
+- `scripts/send-reminder.mjs`, `.github/workflows/study-reminder.yml`: the daily nudge
