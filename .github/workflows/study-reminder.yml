@@ -1,12 +1,15 @@
 name: Daily study nudge
 
 # One push notification a day to the Margins app, at a random time.
-# Every hour it collects on/off switches from the app's mailbox (ntfy.sh keeps
-# them 12 hours), saves the phone list encrypted in .github/nudge-phones.enc,
-# and in today's randomly picked hour it sends the nudge.
+# Turning the nudge on in the app opens a "Nudge on" issue holding the phone's
+# push subscription (encrypted). This workflow adds the phone to the encrypted
+# list in .github/nudge-phones.enc, confirms with a push and closes the issue.
+# Every hour it also checks whether this is today's randomly picked hour.
 on:
   schedule:
-    - cron: '3 * * * *'
+    - cron: '3 2-13 * * *'   # 10:03 to 21:03 in Singapore (UTC+8)
+  issues:
+    types: [opened]
   workflow_dispatch:
     inputs:
       now:
@@ -16,12 +19,13 @@ on:
 
 permissions:
   contents: write
+  issues: write
 
-concurrency:
-  group: study-nudge
 
 jobs:
   nudge:
+    # Only the repo owner's own "Nudge on" issues count.
+    if: github.event_name != 'issues' || (startsWith(github.event.issue.title, 'Nudge on') && github.event.issue.user.login == github.repository_owner)
     runs-on: ubuntu-latest
     timeout-minutes: 70
     steps:
@@ -34,6 +38,12 @@ jobs:
         env:
           NUDGE_PRIVATE_KEY: ${{ secrets.NUDGE_PRIVATE_KEY }}
           SEND_NOW: ${{ inputs.now }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
           TZ_NAME: Asia/Singapore
           START_HOUR: '10'
           END_HOUR: '22'
+      - name: Close the setup issue
+        if: always() && github.event_name == 'issues'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue close ${{ github.event.issue.number }} --repo ${{ github.repository }} --comment "${{ job.status == 'success' && 'Phone added. Nudges are on.' || 'Could not add this phone. See the run log.' }}"

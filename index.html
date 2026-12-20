@@ -384,9 +384,9 @@ addEventListener('pageshow',e=>{if(e.persisted)toTop()});
 
 /* ---------- daily nudge (web push) ----------
    iPhone web apps can't schedule their own notifications, so a GitHub Action sends one push a day
-   at a random time. Turning it on subscribes this phone and drops the subscription, encrypted to the
-   Action's key, into a private-by-obscurity ntfy.sh mailbox; the Action collects it within the hour. */
-const NUDGE_KEY='BPYfyz5IdIAK3-F-prXfAyu_0I1P54YqnmgaPoY1F0G4vRiXrT2vvb06-ojtnjTzKmspCBLHhxcGlGLmsyc69j0',NUDGE_BOX='https://ntfy.sh/margins-nudge-8d3ea8e755efc52f';
+   at a random time. Turning it on subscribes this phone, then opens a ready-made GitHub issue holding the
+   subscription (encrypted to the Action's key). Submitting it hands the phone to the Action. */
+const NUDGE_KEY='BPYfyz5IdIAK3-F-prXfAyu_0I1P54YqnmgaPoY1F0G4vRiXrT2vvb06-ojtnjTzKmspCBLHhxcGlGLmsyc69j0',NUDGE_ISSUE='https://github.com/shuenshuentan/margins/issues/new';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -398,19 +398,18 @@ async function nudgeSend(msg){ // ECDH with the Action's public key, then AES-GC
   const iv=crypto.getRandomValues(new Uint8Array(12));
   const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(msg)));
   const body=[b64u(await crypto.subtle.exportKey('raw',eph.publicKey)),b64u(iv),b64u(c)].join('.');
-  const r=await fetch(NUDGE_BOX,{method:'POST',body});if(!r.ok)throw new Error('Couldn\'t reach the reminder service. Check your signal and try again.')}
+  return NUDGE_ISSUE+'?title='+encodeURIComponent('Nudge on')+'&body='+encodeURIComponent(body)}
 async function remOn(){
   const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications are blocked. Allow them in Settings → Notifications → Margins, then try again.');
   const reg=await navigator.serviceWorker.ready;
   let sub=await reg.pushManager.getSubscription();
   if(sub&&b64u(sub.options.applicationServerKey||new ArrayBuffer(0))!==NUDGE_KEY){await sub.unsubscribe();sub=null}
   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(NUDGE_KEY)});
-  await nudgeSend({op:'on',sub:sub.toJSON()});
-  store.set('push',{on:true,endpoint:sub.endpoint,at:today()});
-  reg.showNotification('Nudges are on',{body:'One a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.',icon:'icon-192.png',tag:'study'})}
+  const link=await nudgeSend({op:'on',sub:sub.toJSON()});
+  store.set('push',{on:true,endpoint:sub.endpoint,link,sent:false,at:today()})}
 async function remOff(){const p=store.get('push',null);
   try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();const ep=(sub&&sub.endpoint)||(p&&p.endpoint);
-    if(ep)await nudgeSend({op:'off',endpoint:ep});if(sub)await sub.unsubscribe()}catch(e){}
+    if(sub)await sub.unsubscribe()}catch(e){} // the Action drops a phone once Apple says it's gone
   store.set('push',null)}
 const nudgeOn=()=>{const p=store.get('push',null);return !!(p&&p.on)};
 function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -419,10 +418,14 @@ function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushMan
    pan=`<p>In Safari tap Share → Add to Home Screen, then open Margins from its icon and come back here.</p>${HM()}`}
   else if(!on&&!ok){body=`<p class="st" style="padding-top:30px"><b>This phone can't get web notifications.</b> It needs iOS 16.4 or later.</p>`;
    pan=`<p>Update iOS in Settings → General → Software Update, then try again.</p>${HM()}`}
+  else if(on&&!store.get('push',{}).sent){const p=store.get('push',{});body=`<p class="st" style="padding-top:30px"><b>Last step.</b> Hand this phone to the reminder on GitHub.</p>`;
+   pan=`<p>Tap below, then tap <b>Create</b> (or Submit new issue) on GitHub. Sign in to GitHub first if it asks. A "Nudges are on" notification arrives within a minute or two.</p><a class="go" id="remLink" href="${p.link}" target="_blank" rel="noopener">Open GitHub <span>→</span></a><button class="hm" id="remTog">Cancel</button>${HM()}`}
   else{body=`<p class="st" style="padding-top:30px"><b>Daily study nudge is ${on?'on':'off'}.</b> One notification a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.</p>`;
-   pan=`<p>${on?'Your first nudge can take up to a day to arrive.':'Turn it on and allow notifications. That\'s it.'}</p><button class="go" id="remTog">${on?'Turn off':'Turn on'} <span>${on?'○':'●'}</span></button>${HM()}`}
+   pan=`<p>${on?'No "Nudges are on" notification? <a id="remAgain" href="#remind" style="color:#fff;text-decoration:underline">Do the GitHub step again</a>.':'Turn it on, allow notifications, then tap Create on GitHub.'}</p><button class="go" id="remTog">${on?'Turn off':'Turn on'} <span>${on?'○':'●'}</span></button>${HM()}`}
   $('#remind').innerHTML=scr('var(--bg)','var(--soft)',`${body}<div class="pan" style="margin-top:auto">${wave(3,'#111')}${pan}<p id="remMsg" style="margin-top:10px;color:#a8a8a8"></p></div>`);
-  const msg=t=>$('#remMsg').textContent=t,tog=$('#remTog');
+  const msg=t=>$('#remMsg').textContent=t,tog=$('#remTog'),lk=$('#remLink'),ag=$('#remAgain');
+  if(lk)lk.onclick=()=>{const p=store.get('push',{});p.sent=true;store.set('push',p);setTimeout(remStart,500)};
+  if(ag)ag.onclick=e=>{e.preventDefault();const p=store.get('push',{});p.sent=false;store.set('push',p);remStart()};
   if(tog)tog.onclick=async()=>{tog.disabled=true;msg(on?'Turning off…':'Turning on…');try{await(on?remOff():remOn());remStart()}catch(e){tog.disabled=false;msg(e.message||'Something went wrong. Try again.')}};}
 
 /* ---------- home ---------- */

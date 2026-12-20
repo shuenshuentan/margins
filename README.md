@@ -28,9 +28,9 @@ Progress is saved on the phone only (localStorage).
 
 One notification a day at a random time between 10 am and 10 pm (Singapore time). Tapping it opens the Daily 5.
 
-To turn it on: open Margins **from the Home Screen icon** (iOS 16.4 or later), tap **Daily study nudge**, tap **Turn on** and allow notifications. Turn it off the same way.
+To turn it on: open Margins **from the Home Screen icon** (iOS 16.4 or later), tap **Daily study nudge → Turn on**, allow notifications, then tap **Open GitHub → Create**. A "Nudges are on" notification confirms it. Turn it off in the same place.
 
-How it works: iPhone web apps can't schedule their own notifications, so a GitHub Action (`.github/workflows/study-reminder.yml`) sends a web push. When you switch the nudge on or off, the app posts the change, encrypted to the Action's key, to an ntfy.sh mailbox. The Action checks that mailbox every hour, keeps the phone list encrypted in `.github/nudge-phones.enc`, and sends the nudge in a randomly picked hour each day. The only secret is `NUDGE_PRIVATE_KEY` (repo **Settings → Secrets → Actions**); its public half is `NUDGE_KEY` in `index.html` and `PUB` in `scripts/send-reminder.mjs`.
+How it works: iPhone web apps can't schedule their own notifications, so a GitHub Action (`.github/workflows/study-reminder.yml`) sends a web push. Turning on opens a ready-made "Nudge on" issue holding the phone's push subscription, encrypted to the Action's key. Only the repo owner's issues count. The Action adds the phone to the encrypted list in `.github/nudge-phones.enc`, confirms with a push and closes the issue. It then sends the nudge in a randomly picked hour each day. The only secret is `NUDGE_PRIVATE_KEY` (repo **Settings → Secrets → Actions**); its public half is `NUDGE_KEY` in `index.html` and `PUB` in `scripts/send-reminder.mjs`.
 
 To change the window or time zone, edit `TZ_NAME`, `START_HOUR` and `END_HOUR` in the workflow.
 
