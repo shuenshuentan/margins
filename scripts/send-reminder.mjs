@@ -9,7 +9,7 @@ const BOX = process.env.NUDGE_BOX_URL || 'https://ntfy.sh/margins-nudge-8d3ea8e7
 const FILE = '.github/nudge-phones.enc';
 const { NUDGE_PRIVATE_KEY: PRIV, SEND_NOW, TZ_NAME = 'Asia/Singapore' } = process.env;
 const START = Number(process.env.START_HOUR || 10), END = Number(process.env.END_HOUR || 22);
-if (!PRIV) { console.log('NUDGE_PRIVATE_KEY secret is missing.'); process.exit(1); }
+if (!PRIV) { console.log('NUDGE_PRIVATE_KEY secret is missing, so no nudges yet.'); process.exit(0); }
 const b64u = b => Buffer.from(b).toString('base64url'), unb = s => Buffer.from(s, 'base64url');
 
 // 1. Saved phones, encrypted at rest so the public repo doesn't show them.
