@@ -28,14 +28,11 @@ Progress is saved on the phone only (localStorage).
 
 One notification a day at a random time between 10 am and 10 pm (Singapore time). Tapping it opens the Daily 5.
 
-iPhone web apps can't schedule their own notifications, so a GitHub Action (`.github/workflows/study-reminder.yml`) sends a web push instead. Setup, once per phone:
+To turn it on: open Margins **from the Home Screen icon** (iOS 16.4 or later), tap **Daily study nudge**, tap **Turn on** and allow notifications. Turn it off the same way.
 
-1. Open Margins **from the Home Screen icon** (iOS 16.4 or later), tap **Daily study nudge** on the home screen, then **Turn on the nudge** and allow notifications.
-2. Tap **Copy setup code**.
-3. On GitHub: repo **Settings → Secrets and variables → Actions → New repository secret**, name `PUSH_SETUP`, paste, save.
-4. To test: **Actions → Daily study nudge → Run workflow**, tick **Send one now**.
+How it works: iPhone web apps can't schedule their own notifications, so a GitHub Action (`.github/workflows/study-reminder.yml`) sends a web push. When you switch the nudge on or off, the app posts the change, encrypted to the Action's key, to an ntfy.sh mailbox. The Action checks that mailbox every hour, keeps the phone list encrypted in `.github/nudge-phones.enc`, and sends the nudge in a randomly picked hour each day. The only secret is `NUDGE_PRIVATE_KEY` (repo **Settings → Secrets → Actions**); its public half is `NUDGE_KEY` in `index.html` and `PUB` in `scripts/send-reminder.mjs`.
 
-To change the window or time zone, edit `TZ_NAME`, `START_HOUR` and `END_HOUR` in the workflow. GitHub pauses scheduled workflows after 60 days without a commit; re-enable it from the Actions tab if the nudges stop.
+To change the window or time zone, edit `TZ_NAME`, `START_HOUR` and `END_HOUR` in the workflow.
 
 ## Design notes
 

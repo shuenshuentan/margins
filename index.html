@@ -384,42 +384,46 @@ addEventListener('pageshow',e=>{if(e.persisted)toTop()});
 
 /* ---------- daily nudge (web push) ----------
    iPhone web apps can't schedule their own notifications, so a GitHub Action sends one push a day
-   at a random time. The keys are made on this phone; the setup code goes into a repo secret. */
-const REPO='shuenshuentan/margins';
+   at a random time. Turning it on subscribes this phone and drops the subscription, encrypted to the
+   Action's key, into a private-by-obscurity ntfy.sh mailbox; the Action collects it within the hour. */
+const NUDGE_KEY='BPYfyz5IdIAK3-F-prXfAyu_0I1P54YqnmgaPoY1F0G4vRiXrT2vvb06-ojtnjTzKmspCBLHhxcGlGLmsyc69j0',NUDGE_BOX='https://ntfy.sh/margins-nudge-8d3ea8e755efc52f';
 const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const unb64u=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
-async function remKeys(){let k=store.get('vapid',null);if(k)return k;
-  const kp=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign']);
-  k={pub:b64u(await crypto.subtle.exportKey('raw',kp.publicKey)),priv:(await crypto.subtle.exportKey('jwk',kp.privateKey)).d};
-  store.set('vapid',k);return k}
+async function nudgeSend(msg){ // ECDH with the Action's public key, then AES-GCM
+  const eph=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveBits']);
+  const their=await crypto.subtle.importKey('raw',unb64u(NUDGE_KEY),{name:'ECDH',namedCurve:'P-256'},false,[]);
+  const bits=await crypto.subtle.deriveBits({name:'ECDH',public:their},eph.privateKey,256);
+  const key=await crypto.subtle.importKey('raw',await crypto.subtle.digest('SHA-256',bits),'AES-GCM',false,['encrypt']);
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const c=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(JSON.stringify(msg)));
+  const body=[b64u(await crypto.subtle.exportKey('raw',eph.publicKey)),b64u(iv),b64u(c)].join('.');
+  const r=await fetch(NUDGE_BOX,{method:'POST',body});if(!r.ok)throw new Error('Couldn\'t reach the reminder service. Check your signal and try again.')}
 async function remOn(){
-  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications were not allowed. Turn them on in Settings → Notifications → Margins, then try again.');
-  const reg=await navigator.serviceWorker.ready,k=await remKeys();
-  let sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe();
-  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(k.pub)});
-  store.set('push',{code:JSON.stringify({sub:sub.toJSON(),pub:k.pub,priv:k.priv}),at:today()});
-  reg.showNotification('Margins',{body:'Notifications work. One more step to get the daily nudge.',icon:'icon-192.png',tag:'study'})}
-async function remOff(){try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();if(sub)await sub.unsubscribe()}catch(e){}store.set('push',null)}
-function remStart(){const on=store.get('push',null),ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
-  const sec=`https://github.com/${REPO}/settings/secrets/actions/new`,act=`https://github.com/${REPO}/actions/workflows/study-reminder.yml`;
-  const lnk='style="color:#fff;text-decoration:underline" target="_blank" rel="noopener"';
-  const rows=r=>`<div style="margin-top:auto;color:var(--ink)">${r.map(x=>`<div class="row" style="border-color:var(--line);padding:12px 18px"><span class="w" style="font-size:28px">${x[0]}</span><small style="color:var(--sub)">${x[1]}</small></div>`).join('')}</div>`;
+  const perm=await Notification.requestPermission();if(perm!=='granted')throw new Error('Notifications are blocked. Allow them in Settings → Notifications → Margins, then try again.');
+  const reg=await navigator.serviceWorker.ready;
+  let sub=await reg.pushManager.getSubscription();
+  if(sub&&b64u(sub.options.applicationServerKey||new ArrayBuffer(0))!==NUDGE_KEY){await sub.unsubscribe();sub=null}
+  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(NUDGE_KEY)});
+  await nudgeSend({op:'on',sub:sub.toJSON()});
+  store.set('push',{on:true,endpoint:sub.endpoint,at:today()});
+  reg.showNotification('Nudges are on',{body:'One a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.',icon:'icon-192.png',tag:'study'})}
+async function remOff(){const p=store.get('push',null);
+  try{const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();const ep=(sub&&sub.endpoint)||(p&&p.endpoint);
+    if(ep)await nudgeSend({op:'off',endpoint:ep});if(sub)await sub.unsubscribe()}catch(e){}
+  store.set('push',null)}
+const nudgeOn=()=>{const p=store.get('push',null);return !!(p&&p.on)};
+function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
   let body,pan;
-  if(on){body=`<p class="st" style="padding-top:30px"><b>Nudge is on.</b> One a day, at a random time between 10 am and 10 pm.</p>${rows([['Copy the code','setup code below'],['Save on GitHub','secret called PUSH_SETUP'],['Send a test','Run workflow, tick the box']])}`;
-   pan=`<p>Open <a ${lnk} href="${sec}">New secret</a>, name it <b>PUSH_SETUP</b>, paste the code, save. Only needed once per phone. To test, open <a ${lnk} href="${act}">the reminder</a>, tap Run workflow and tick "Send one now".</p>
-   <button class="go" id="remCopy">Copy setup code <span>⧉</span></button><button class="hm" id="remOff">Turn the nudge off</button>${HM()}`}
-  else if(!standalone()&&/iP(hone|ad|od)/.test(navigator.userAgent)){body=`<p class="st" style="padding-top:30px"><b>Add Margins to your Home Screen first.</b> iPhone only sends notifications to web apps opened from there.</p>`;
+  if(!on&&!standalone()&&/iP(hone|ad|od)/.test(navigator.userAgent)){body=`<p class="st" style="padding-top:30px"><b>Add Margins to your Home Screen first.</b> iPhone only sends notifications to web apps opened from there.</p>`;
    pan=`<p>In Safari tap Share → Add to Home Screen, then open Margins from its icon and come back here.</p>${HM()}`}
-  else if(!ok){body=`<p class="st" style="padding-top:30px"><b>This phone can't get web notifications.</b> It needs iOS 16.4 or later.</p>`;
+  else if(!on&&!ok){body=`<p class="st" style="padding-top:30px"><b>This phone can't get web notifications.</b> It needs iOS 16.4 or later.</p>`;
    pan=`<p>Update iOS in Settings → General → Software Update, then try again.</p>${HM()}`}
-  else{body=`<p class="st" style="padding-top:30px"><b>A nudge to study, once a day.</b> At a random time between 10 am and 10 pm, so it never fades into the background.</p>${rows([['Allow it','tap below'],['Copy the code','one setup code'],['Save on GitHub','as a secret, once']])}`;
-   pan=`<p>Tapping the nudge opens your Daily 5.</p><button class="go" id="remGo">Turn on the nudge <span>→</span></button>${HM()}`}
-  $('#remind').innerHTML=scr('var(--bg)','var(--soft)',`${body}<div class="pan">${wave(3,'#111')}${pan}<p id="remMsg" style="margin-top:10px;color:#a8a8a8"></p></div>`);
-  const msg=t=>$('#remMsg').textContent=t;
-  const go=$('#remGo');if(go)go.onclick=async()=>{go.disabled=true;msg('Asking…');try{await remOn();remStart()}catch(e){go.disabled=false;msg(e.message||'Something went wrong. Try again.')}};
-  const cp=$('#remCopy');if(cp)cp.onclick=async()=>{try{await navigator.clipboard.writeText(on.code);msg('Copied. Now paste it into the PUSH_SETUP secret.')}catch(e){prompt('Copy this setup code:',on.code)}};
-  const off=$('#remOff');if(off)off.onclick=async()=>{await remOff();remStart()};}
+  else{body=`<p class="st" style="padding-top:30px"><b>Daily study nudge is ${on?'on':'off'}.</b> One notification a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.</p>`;
+   pan=`<p>${on?'Your first nudge can take up to a day to arrive.':'Turn it on and allow notifications. That\'s it.'}</p><button class="go" id="remTog">${on?'Turn off':'Turn on'} <span>${on?'○':'●'}</span></button>${HM()}`}
+  $('#remind').innerHTML=scr('var(--bg)','var(--soft)',`${body}<div class="pan" style="margin-top:auto">${wave(3,'#111')}${pan}<p id="remMsg" style="margin-top:10px;color:#a8a8a8"></p></div>`);
+  const msg=t=>$('#remMsg').textContent=t,tog=$('#remTog');
+  if(tog)tog.onclick=async()=>{tog.disabled=true;msg(on?'Turning off…':'Turning on…');try{await(on?remOff():remOn());remStart()}catch(e){tog.disabled=false;msg(e.message||'Something went wrong. Try again.')}};}
 
 /* ---------- home ---------- */
 function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
@@ -431,7 +435,7 @@ function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
   $('#chkT').textContent=p?'You\'re a '+MODES[top][0]+'. Retake the check':'How do you learn best? 3 min';
   const d5=store.get('d5',null),did=d5&&d5.day===today()&&d5.done,n=streak();
   $('#d5').classList.toggle('done',!!did);$('#d5T').textContent=did?'Daily 5 done today. '+n+' day'+(n===1?'':'s')+' in a row':'Daily 5 · 3 min'+(n?' · keep your '+n+'-day streak':'');
-  $('#remT').textContent='Daily study nudge · '+(store.get('push',null)?'on':'off');
+  $('#remT').textContent='Daily study nudge · '+(nudgeOn()?'on':'off');
   $('#sStreak').textContent=n;const b=store.get('best',null);$('#sBest').textContent=b==null?'–':b+'/'+DRILLS.length;}
 
 /* ---------- learner check ---------- */

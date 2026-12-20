@@ -1,11 +1,12 @@
 name: Daily study nudge
 
 # One push notification a day to the Margins app, at a random time.
-# Runs hourly through the window; scripts/send-reminder.mjs picks today's hour
-# (and a random minute within it) and stays quiet on every other run.
+# Every hour it collects on/off switches from the app's mailbox (ntfy.sh keeps
+# them 12 hours), saves the phone list encrypted in .github/nudge-phones.enc,
+# and in today's randomly picked hour it sends the nudge.
 on:
   schedule:
-    - cron: '3 2-13 * * *'   # 10:03 to 21:03 in Singapore (UTC+8)
+    - cron: '3 * * * *'
   workflow_dispatch:
     inputs:
       now:
@@ -14,7 +15,10 @@ on:
         default: false
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: study-nudge
 
 jobs:
   nudge:
@@ -28,7 +32,7 @@ jobs:
       - run: npm install --no-save --no-package-lock web-push@3
       - run: node scripts/send-reminder.mjs
         env:
-          PUSH_SETUP: ${{ secrets.PUSH_SETUP }}
+          NUDGE_PRIVATE_KEY: ${{ secrets.NUDGE_PRIVATE_KEY }}
           SEND_NOW: ${{ inputs.now }}
           TZ_NAME: Asia/Singapore
           START_HOUR: '10'
