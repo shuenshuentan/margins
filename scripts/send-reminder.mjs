@@ -43,18 +43,7 @@ const h = createHash('sha256').update(date + PRIV).digest();
 const pickHour = START + (h[0] % (END - START)), pickMinute = 5 + (h[1] % 50), now = SEND_NOW === 'true';
 console.log(`${phones.length} phone(s) on. Today's nudge: ${pickHour}:${String(pickMinute).padStart(2, '0')} ${TZ_NAME}. Now ${hour}:${parts.minute}.`);
 
-const NUDGES = [
-  ['Daily 5 time', 'Five questions, three minutes. Keep the streak going.'],
-  ['Quick one?', 'Say a post-it out loud from memory, then flip it.'],
-  ['Study break', 'Can you name the four BCG boxes and what each one needs?'],
-  ['Margins', 'PEST or Porter? Try one case before you scroll anything else.'],
-  ['Three minutes', 'Run the Daily 5 now and the rest of the day is free.'],
-  ['Recall check', 'Walk through the strategic management cycle without looking.'],
-  ['Pebble check', 'A part has gone overdue. Shrink it back with a quick review.'],
-  ['Exam move', 'Pick a boss case and get 3 of 4 to clear the part.'],
-  ['Tiny session', 'One drill, one post-it, done. Small wins stack up.'],
-  ['Margins', 'SWOT vs PEST: which is internal? Answer it, then open the app.'],
-];
+const NUDGES = [['Margins', 'Time to study.']];
 let saved = before;
 function commit() { // only when the phone list actually changed
   const cur = JSON.stringify(phones); if (cur === saved) return; saved = cur; save(phones);
