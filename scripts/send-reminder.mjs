@@ -5,11 +5,10 @@ import { execSync } from 'node:child_process';
 import webpush from 'web-push';
 
 const PUB = 'BPYfyz5IdIAK3-F-prXfAyu_0I1P54YqnmgaPoY1F0G4vRiXrT2vvb06-ojtnjTzKmspCBLHhxcGlGLmsyc69j0'; // must match NUDGE_KEY in index.html
-const BOX = process.env.NUDGE_BOX_URL || 'https://ntfy.sh/margins-nudge-8d3ea8e755efc52f'; // must match NUDGE_BOX in index.html
 const FILE = '.github/nudge-phones.enc';
-const { NUDGE_PRIVATE_KEY: PRIV, SEND_NOW, TZ_NAME = 'Asia/Singapore' } = process.env;
+const { NUDGE_PRIVATE_KEY: PRIV, SEND_NOW, ISSUE_BODY, TZ_NAME = 'Asia/Singapore' } = process.env;
 const START = Number(process.env.START_HOUR || 10), END = Number(process.env.END_HOUR || 22);
-if (!PRIV) { console.log('NUDGE_PRIVATE_KEY secret is missing, so no nudges yet.'); process.exit(0); }
+if (!PRIV) { console.log('NUDGE_PRIVATE_KEY secret is missing, so no nudges yet.'); process.exit(process.env.ISSUE_BODY ? 1 : 0); }
 const b64u = b => Buffer.from(b).toString('base64url'), unb = s => Buffer.from(s, 'base64url');
 
 // 1. Saved phones, encrypted at rest so the public repo doesn't show them.
@@ -24,22 +23,17 @@ const save = list => { const iv = randomBytes(12), c = createCipheriv('aes-256-g
 let phones = load();
 const before = JSON.stringify(phones);
 
-// 2. Collect on/off switches the app posted in the last 12 hours, oldest first. Re-applying is harmless.
+// 2. A "Nudge on" issue from the app: add that phone and confirm with a push straight away.
 const ecdh = createECDH('prime256v1'); ecdh.setPrivateKey(unb(PRIV));
 const open = body => { const [eph, iv, c] = body.trim().split('.').map(unb);
   const key = createHash('sha256').update(ecdh.computeSecret(eph)).digest();
   const d = createDecipheriv('aes-256-gcm', key, iv); d.setAuthTag(c.subarray(-16));
   return JSON.parse(Buffer.concat([d.update(c.subarray(0, -16)), d.final()]).toString()); };
-try {
-  const res = await fetch(BOX + '/json?poll=1&since=all');
-  const msgs = (await res.text()).split('\n').filter(Boolean).map(l => JSON.parse(l)).filter(m => m.event === 'message').sort((a, b) => a.time - b.time);
-  for (const m of msgs) {
-    let x; try { x = open(m.message); } catch { continue; } // not ours
-    if (x.op === 'on' && x.sub && x.sub.endpoint) { phones = phones.filter(p => p.endpoint !== x.sub.endpoint); phones.push(x.sub); }
-    if (x.op === 'off' && x.endpoint) phones = phones.filter(p => p.endpoint !== x.endpoint);
-  }
-  phones = phones.slice(-5);
-} catch (e) { console.log('Mailbox check failed, using saved phones:', e.message); }
+let welcome = null;
+if (ISSUE_BODY) {
+  let x; try { x = open(ISSUE_BODY); } catch { console.log('Issue body is not a Margins setup code.'); process.exit(1); }
+  if (x.op === 'on' && x.sub && x.sub.endpoint) { phones = phones.filter(p => p.endpoint !== x.sub.endpoint); phones.push(x.sub); phones = phones.slice(-5); welcome = x.sub; }
+}
 
 // 3. Send today's nudge if this is the picked hour (seeded with the private key, so it can't be guessed).
 const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: TZ_NAME, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
@@ -68,6 +62,12 @@ function commit() { // only when the phone list actually changed
 }
 
 commit();
+if (welcome) {
+  webpush.setVapidDetails('https://shuenshuentan.github.io/margins/', PUB, PRIV);
+  const r = await webpush.sendNotification(welcome, JSON.stringify({ title: 'Nudges are on', body: 'One a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.', url: './#daily' }), { TTL: 3600 });
+  console.log('Phone added, confirmation sent', r.statusCode);
+  process.exit(0);
+}
 if (phones.length && (now || hour === pickHour)) {
   if (!now && pickMinute > minute) await new Promise(r => setTimeout(r, (pickMinute - minute) * 60000));
   const [title, body] = NUDGES[h[2] % NUDGES.length];
