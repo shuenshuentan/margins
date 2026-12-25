@@ -75,6 +75,7 @@ main{max-width:640px;margin:0 auto}
 <section id="home" class="view">
   <p class="st"><b>Module 1, in five parts.</b> The bigger the pebble, the more work left.</p>
   <a class="d5" id="d5" href="#daily"><span id="d5T">Daily 5 · 3 min</span><span aria-hidden="true">→</span></a>
+  <a class="cco" id="cco" href="#company"></a>
   <div id="bands"></div>
   <div class="set">
     <svg class="wv" viewBox="0 0 390 26" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 C 80 2, 160 6, 230 18 C 300 28, 350 14, 390 6 L 390 26 L 0 26 Z" fill="#111"></path></svg>
@@ -158,11 +159,36 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 <style>
 #cases .q,.q.cs{font-size:clamp(21px,5.8vw,25px);line-height:1.25;letter-spacing:-.02em;padding-top:22px}
 .ask{margin:0;padding:14px 18px 0;font-size:clamp(22px,6.4vw,28px);line-height:1.12;letter-spacing:-.03em;font-weight:600}
-:is(#cases,#daily,#boss) .opt{font-size:17px;line-height:1.25;padding:12px 20px;min-height:58px}
-:is(#cases,#daily,#boss) .opt svg{display:block}
-:is(#cases,#daily,#boss) .opt.wrong svg path{fill:#fff}:is(#cases,#daily,#boss) .opt.wrong span{text-decoration:line-through}
+:is(#cases,#daily,#boss,#company) .opt{font-size:17px;line-height:1.25;padding:12px 20px;min-height:58px}
+:is(#cases,#daily,#boss,#company) .opt svg{display:block}
+:is(#cases,#daily,#boss,#company) .opt.wrong svg path{fill:#fff}:is(#cases,#daily,#boss,#company) .opt.wrong span{text-decoration:line-through}
 </style>
 <section id="cases" class="view" hidden></section>
+
+<!-- COMPANY -->
+<style>
+.csc{background:#ffd9e6}
+.cs1{flex:1 1 0;min-height:150px;width:100%;display:block}
+#company .pan{flex:none}
+#company .pan h2{margin:0 0 4px;font-size:clamp(26px,7.6vw,32px);line-height:1.05;letter-spacing:-.04em;font-weight:500}
+#company .csc .pan p{color:#b9b9b9}#company button.hm{text-align:center}
+#company .csc .go{background:var(--E)}
+.ctw{display:flex;justify-content:space-between;gap:12px;margin-top:8px;color:#a8a8a8;font-size:15px;font-weight:500}
+.ctw>*{min-height:44px;display:flex;align-items:center}
+.cch{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cch button{padding:0 16px;border-radius:22px;background:#2b2b2b}
+.cpk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0 4px}
+.cpk button{padding:6px 6px 10px;border-radius:22px;border:3px solid transparent;background:#2b2b2b;text-align:center;font-size:14px}
+.cpk button[aria-pressed=true]{border-color:var(--E)}
+.cpk svg{display:block;width:100%;height:80px;margin-bottom:6px;border-radius:15px;background:#ffd9e6}
+.cpop{animation:cpop .5s cubic-bezier(.3,1.7,.5,1);transform-box:fill-box;transform-origin:50% 100%}@keyframes cpop{from{transform:scale(.6)}}
+.cnext{animation:cnext 1.6s infinite alternate ease-in-out}@keyframes cnext{to{opacity:.4}}
+.cco{display:block;margin:-22px 18px 44px;border-radius:30px;overflow:hidden;background:#111;color:#fff}
+.cmini{display:block;width:100%;max-height:300px}
+.ccap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 20px 16px;font-size:17px;font-weight:500}.ccap small{font-size:13px;font-weight:400;color:#b9b9b9;text-align:right}
+.chi{display:flex;align-items:center;gap:14px;margin:18px 18px 16px;padding:12px 18px;border-radius:26px;background:rgba(255,255,255,.55)}.chi svg{flex:none}.chi p{margin:0;line-height:1.35}
+@media(max-height:600px){.cpk svg{height:56px}}
+</style>
+<section id="company" class="view" hidden></section>
 <style>
 .three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}
 .three button{min-height:56px;border-radius:30px;text-align:center;font-weight:500;font-size:16px;background:#fff;color:#111}
@@ -361,10 +387,170 @@ const ACTS=[
 {id:'cards',w:'Post-its.',d:'All '+CARDS.length+', every part',m:{W:3,S:3,T:1}}];
 const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
+/* ---------- your company: levels that build a tower ----------
+   Module 1 = one building. Floor i belongs to part i (Value, Strategy, Roles, Change, Tools). Each part has two levels:
+   even level = fit out the room, odd level = add something outside. Clearing a level (4 questions) earns a pick of 3 designs.
+   Every finished Daily 5 hires one person. Saved under mg.co: {name, m1:{pick:[..10]}, pk: level waiting for a pick, hires, hd: day of last hire}. */
+// quick questions: [card it tests, page, question, [right, wrong, wrong], why]. A miss sends that card back to the Daily 5.
+const QUICK=[[
+[2,'p. 4','When is something “truly valuable”?',['It gives economic value and sustainable value to society','It makes the most profit this year','It costs the least to make'],'Both halves have to be true.'],
+[2,'p. 4','A product sells well but harms the community. Is it truly valuable?',['No, society has to gain too','Yes, it makes money','Yes, if customers like it'],'Economic value alone doesn\'t pass the p. 4 test.'],
+[1,'p. 3','Stakeholders are SLC SERC. What is the L?',['Lenders','Lawyers','Leaders'],'Shareholders, Lenders, Customers, Suppliers, Employees, Regulators, Community groups.'],
+[1,'p. 3','Your bank lends you money. Which stakeholder is it?',['Lender','Shareholder','Regulator'],'Shareholders own part of the business. Lenders are owed money.'],
+[1,'p. 3','Which of these is one of the 7 stakeholders?',['Community groups','Competitors','Journalists'],'It is the last C in SLC SERC.'],
+[0,'p. 1','What is SMA trying to create?',['Sustainable value','Higher sales','Lower tax'],'That is the first half of the definition.'],
+[0,'p. 1','Which information does SMA bring together?',['Financial and non-financial, internal and external','Financial and internal only','Only what the auditors ask for'],'All four kinds, so resources go to the right place.'],
+[0,'p. 5','What does SMA look at that typical cost accounting doesn\'t?',['Competitors, prices and market share','Unit costs','Last month\'s wages'],'Typical cost accounting focuses on internal information. SMA evaluates external information too.']],
+[
+[3,'p. 6','In strategic management, what comes after analysis?',['Planning and choice','Implementation','Evaluation'],'Analysis, planning and choice, implementation, evaluation.'],
+[3,'p. 7','Measuring performance and giving feedback belongs to which stage?',['Evaluation','Analysis','Implementation'],'Evaluation is the last stage, and it feeds back into analysis.'],
+[4,'p. 7','Where does strategy often fail?',['At implementation','At analysis','At evaluation'],'The strategic and operational levels are often poorly linked.'],
+[22,'p. 8','Which of these is strategic, not operational?',['Managing critical success factors','Routine day-to-day work','Work with no ambiguity'],'Strategic work is long-term, non-routine and sometimes very ambiguous.'],
+[5,'p. 9','Alpha lowers its sales estimates for February and March. Which control move is that?',['Changing the target','Changing the course to the target','Improving coordination'],'A lower price and more advertising would be changing the course.'],
+[6,'p. 10','A hotel room sits empty tonight. Why does that hurt a service business?',['The unused capacity is lost forever','It can be stored for tomorrow','Every stay is identical'],'Services can\'t be stored, so an empty night never comes back.'],
+[7,'p. 10','Getting the most output from each input is which of the 3Es?',['Efficiency','Economy','Effectiveness'],'Economy is the lowest cost for a given quality. Effectiveness is meeting objectives.'],
+[7,'p. 10','A council buys the same quality of paper at the lowest price. Which of the 3Es?',['Economy','Efficiency','Effectiveness'],'Economy: lowest cost for a given quality.']],
+[
+[9,'p. 14','You develop the plans that set the organisation\'s direction. Which IFAC role is that?',['Creator of value','Enabler of value','Preserver of value'],'Creators develop plans and strategies.'],
+[9,'p. 14','You support managers as they make decisions and carry them out. Which IFAC role?',['Enabler of value','Reporter of value','Creator of value'],'Enablers support decision-making and implementation.'],
+[9,'p. 14','Which role protects value through risk management and controls?',['Preserver of value','Enabler of value','Reporter of value'],'Preservers look after risk, controls and compliance.'],
+[8,'p. 13','An accountant starts helping to set strategy. What is the first risk?',['Loss of independence','Higher audit fees','A slower month-end'],'Being closely involved makes it harder to stay objective.'],
+[8,'p. 13','One accountant chases new projects and also checks their controls. What does the book suggest?',['Give the two roles to different accountants','Drop the controls','Stop taking on projects'],'Some focus on compliance and control, others on performance and strategy.'],
+[23,'p. 12','Budgets move over to what on the SMA side of Table 1.2?',['Life cycle analysis','Job costing','Variance analysis'],'It includes social and environmental costs and benefits.'],
+[23,'p. 12','Besides internal operations, who does SMA collect information on?',['Competitors, customers and suppliers','Only the auditors','Only its own staff'],'The outside view helps the organisation respond to change faster.'],
+[null,'p. 14','Negotiating and active listening are which kind of IAESB skill?',['Interpersonal and communication','Intellectual','Organisational'],'The four kinds: intellectual, interpersonal and communication, personal, organisational.']],
+[
+[10,'p. 18','Which of these is one of the four causes of change in Fig 1.6?',['Sustainability','Bad weather','Share splits'],'Global economy, technology, sustainability, internal structures.'],
+[12,'p. 27','Which duty sits over the five APESB principles?',['Act in the public interest','Maximise profit','Follow your manager'],'Then integrity, objectivity, competence and due care, confidentiality, professional behaviour.'],
+[13,'p. 28','You answer for costs, revenue and how well assets are invested. What do you run?',['An investment centre','A profit centre','A cost centre'],'Investment centres have the most autonomy.'],
+[13,'p. 28','You answer for both costs and revenue, but not investments. What do you run?',['A profit centre','A revenue centre','An investment centre'],'Cost, revenue, profit, investment: each adds one more thing to manage.'],
+[14,'p. 29','You pay a company down the road to run your payroll. What is that?',['Outsourcing','Offshoring','Franchising'],'Another organisation does the work. Offshoring uses your own subsidiary overseas.'],
+[15,'p. 31','Interest rates and commodity prices go under which heading in a management report?',['Leading indicators','Projects','Non-financial performance'],'Projects, Leading indicators, Competitors, Industry, Non-financial.'],
+[24,'p. 26','Which reporting combines environmental, social and economic performance?',['Sustainability reporting','Social reporting','Environmental reporting'],'Sustainability is the other two plus economic.'],
+[25,'p. 27','What does EMA record that a standard accounting system usually doesn\'t?',['Physical flows such as water, energy and waste','Sales invoices','Bank payments'],'Volumes and weights as well as dollars.']],
+[
+[18,'p. 37','Which product life cycle stage can bring the highest profits?',['Growth','Introduction','Decline'],'In maturity, cash flow rises but profits start to fall.'],
+[19,'p. 38','A product has a high share of a slow-growing market. Which BCG box?',['Cash cow','Star','Question mark'],'It brings in cash and needs little new investment.'],
+[17,'p. 33','A café chain buys the farm that grows its coffee. What is that?',['Backward integration','Forward integration','Outsourcing'],'Buying a supplier is backward, or upstream.'],
+[20,'p. 39','Which of these is one of Porter\'s five forces?',['Substitutes','Interest rates','Staff morale'],'New entrants, substitutes, customers, suppliers, existing rivals.'],
+[21,'p. 41','Which phase of the business cycle follows a boom?',['Recession','Recovery','Depression'],'Boom, recession, depression, recovery.']]];
+const CO=(()=>{
+const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
+const man=(x,y,c,k=1)=>at(x,y,P('M-7 0C-9-16-6-22 0-22S9-16 7 0Z',c)+C(0,-28,6.5,'#111'),k);
+/* company floors: 220 wide, 66 high, origin top left, floor line at 62 */
+const pc=(x,y)=>R(x,y,22,15,'#111',2)+R(x+2,y+2,18,10,'#9fcaff',1)+R(x+9,y+15,4,4,'#111'),table=(x,w,c,y=40)=>R(x,y,w,5,c,2)+R(x+5,y,4,62-y,c)+R(x+w-9,y,4,62-y,c),plant=x=>R(x-5,52,10,10,'#ff3b1f',2)+L(`M${x} 52c0-10-8-12-8-18M${x} 52c0-14 8-12 7-22M${x} 52V30`,'#2f7d4a',3.5);
+const ROOM=[
+ [['#d8d5ce',L('M10 12h36M10 22h36','#8a5426',4)+R(14,14,8,8,'#ff3b1f')+R(28,4,10,8,'#1f5fae')+table(70,74,'#8a5426')+pc(94,21)+R(160,40,26,22,'#d3924f')+R(168,24,20,16,'#c98d52')+L('M107 0v8','#111',2)+P('M99 14c0-9 16-9 16 0Z','#ffe46b')],
+  ['#ffe46b',R(8,30,46,32,'#fffaf0',3)+C(20,28,5,'#111')+C(40,28,5,'#ff3b1f')+R(14,40,34,16,'#111',3)+P('M84 40h84c0 8-8 8-8 8H92s-8 0-8-8Z','#ff3b1f')+R(122,46,8,16,'#ff3b1f')+pc(112,21)+C(150,35,5,'#fff')+plant(200)],
+  ['#ff9fc6',table(74,76,'#111',30)+pc(100,11)+R(82,56,60,6,'#1f5fae',3)+plant(28)+R(172,8,34,26,'#fff',3)+L('M178 28l8-8 6 4 9-10','#ff3b1f',3)]],
+ [['#c9e3ff',['#ff3b1f','#ffe46b','#ff86b6'].map((c,i)=>P(`M${22+i*62} 62c-10-10 2-34 20-32s34 22 24 32Z`,c)).join('')+R(82,6,56,16,'#fff',3)],
+  ['#f1f1ee',table(30,160,'#8a5426',38)+[48,84,120,156].map(x=>R(x-2,28,16,10,'#111',2)).join('')+[60,110,160].map((x)=>L(`M${x} 0v8`,'#111',2)+C(x,12,6,'#ffe46b')).join('')],
+  ['#a9e5a0',L('M18 14v48M106 14v48M116 14v48M204 14v48','#8a5426',4)+P('M18 20C38 58 86 58 106 20C86 42 38 42 18 20Z','#ff3b1f')+P('M116 20C136 58 184 58 204 20C184 42 136 42 116 20Z','#1f5fae')]],
+ [['#ff7a63',R(20,38,130,24,'#5b2f10',2)+R(14,34,142,6,'#111',2)+[42,78,114].map(x=>P(`M${x-11} 24h22c0 12-22 12-22 0Z`,'#fff')+L(`M${x-4} 18c-3-4 3-6 0-10M${x+4} 18c-3-4 3-6 0-10`,'#fff',2)).join('')+[172,196].map(x=>L(`M${x} 6v0`,'#111',2)+R(x-8,6,16,20,'#ffe46b',7)).join('')],
+  ['#d3924f',R(20,36,90,26,'#fffaf0',3)+R(14,32,102,6,'#5b2f10',2)+R(30,12,34,20,'#111',3)+C(40,20,3,'#ff3b1f')+R(80,22,10,10,'#fff',2)+table(144,48,'#5b2f10',40)+C(168,35,5,'#fff')+R(130,6,70,18,'#111',3)+L('M138 12h40M138 18h28','#fff',2)],
+  ['#ffe46b',P('M22 62V40c0-34 74-34 74 0v22Z','#cf2a12')+P('M40 62V48c0-18 38-18 38 0v14Z','#111')+P('M46 62c0-12 8-8 12-18 6 8 14 8 14 18Z','#ff7a3d')+table(118,80,'#8a5426',42)+C(158,37,0,'#fff')+'<ellipse cx="158" cy="38" rx="24" ry="5" fill="#ffd21f" stroke="#c98d52" stroke-width="3"/>'+C(150,37,2,'#ff3b1f')+C(164,38,2,'#ff3b1f')]],
+ [['#9fcaff',R(50,38,120,5,'#2f7d4a',2)+L('M66 43v19M154 43v19','#111',4)+R(108,28,4,10,'#fff')+C(136,20,4,'#fff')+C(42,26,8,'#ff3b1f')+L('M42 34v8','#8a5426',4)],
+  ['#2b2140',[24,70,116,162].map((x,i)=>R(x,10,34,52,['#ff3b1f','#ffe46b','#ff9fc6','#9fcaff'][i],5)+R(x+5,16,24,18,'#111',2)+C(x+13,25,3,'#a9e5a0')+C(x+22,28,2,'#fff')+R(x+5,40,24,4,'#111',2)).join('')],
+  ['#fffaf0',R(10,6,92,56,'#8a5426',3)+[12,36].map(y=>R(16,y,80,20,'#5b2f10')+Array.from({length:10},(_,i)=>R(18+i*7.6,y+4+(i%3)*2,6,16-(i%3)*2,['#ff3b1f','#ffe46b','#9fcaff','#a9e5a0','#ff9fc6'][i%5])).join('')).join('')+L('M122 8C150 10 150 54 204 56','#ff3b1f',10)+L('M122 10v52','#111',4)]],
+ [['roof',R(0,54,220,12,'#8a5426')+[20,64,150,196].map((x,i)=>R(x-3,34,6,20,'#5b2f10')+C(x,22,i%2?16:20,i%2?'#4fae63':'#2f7d4a')).join('')+R(88,42,38,5,'#ffe46b',2)+L('M94 47v8M120 47v8','#111',3)],
+  ['roof',R(0,40,220,26,'#fffaf0')+R(20,44,130,18,'#4aa3ef',8)+L('M34 52q8-6 16 0t16 0 16 0','#fff',2.5)+`<circle cx="118" cy="46" r="9" fill="none" stroke="#ff3b1f" stroke-width="6"/>`+L('M184 40V8','#111',3)+P('M160 14C164-8 204-8 208 14Z','#ff9fc6')+P('M176 14c2-22 14-22 16 0Z','#fff')],
+  ['roof',R(0,56,220,10,'#111')+P('M62 56C62 6 158 6 158 56Z','#f1f1ee')+P('M122 19c26 6 36 22 36 37h-24c0-16-4-28-12-37Z','#d3cec2')+L('M108 40L150 2','#1f5fae',13)+L('M142 9L154-2','#111',15)+C(28,18,3,'#ffe46b')+C(196,30,3,'#ffe46b')]]];
+
+// outside pieces, drawn in place on the 390 x 446 scene: pet, sign, balcony, wall, sky
+const balc=s=>R(309,262,74,6,'#111',2)+s+L('M311 262v-22M323 262v-22M335 262v-22M347 262v-22M359 262v-22M371 262v-22M381 262v-22M309 240h73','#111',2.5);
+const OUT=[
+ [P('M30 400c-7-26 8-36 22-34s20 18 15 34Z','#111')+P('M31 366l2-17 10 9h9l10-9 2 17c1 14-7 19-16 19s-18-5-17-19Z','#111')+L('M66 396c16 0 16-14 9-20','#111',6)+C(42,366,2.4,'#ffe46b')+C(54,366,2.4,'#ffe46b'),
+  P('M24 380c0-10 34-12 42-4l4 24h-8l-2-12H34l-2 12h-8Z','#c98d52')+P('M52 360c0-12 24-12 24 2 6 0 8 10 0 12-4 6-24 6-24-14Z','#c98d52')+P('M52 358c-8 0-8 16-2 20 6-2 8-14 2-20Z','#8a5426')+C(66,362,2.2,'#111')+C(78,367,3,'#111')+L('M25 380c-8-4-8-12-5-16','#c98d52',5),
+  P('M22 392c0-32 46-32 46 0Z','#2f7d4a')+P('M34 390l6-16h10l6 16Z','#7ccb84')+P('M66 384c4-12 16-8 14 2-2 6-10 6-14 4Z','#a9e5a0')+C(75,382,1.8,'#111')+R(26,391,9,9,'#a9e5a0',3)+R(55,391,9,9,'#a9e5a0',3)],
+ [L('M80 278H46M52 278v8M72 278v8','#111')+R(26,286,52,26,'#111',8)+'<text x="52" y="304" text-anchor="middle" font-size="15" font-weight="600" fill="#ffe46b">OPEN</text>',
+  L('M80 276H46','#111')+P('M34 284h34c0 26-4 34-17 34s-17-8-17-34Z','#fff')+L('M68 290c12-2 12 16-2 16','#fff',5)+R(34,284,34,7,'#5b2f10',3),
+  L('M80 276H50M50 276v8','#111')+P('M50 282l8 14 16 3-11 12 2 16-15-7-15 7 2-16-11-12 16-3Z','#ff3b1f')],
+ [balc(R(318,250,18,12,'#ff3b1f',3)+R(344,250,18,12,'#1f5fae',3)+[320,327,334,346,353,360].map((x,i)=>L(`M${x} 250v-14`,'#2f7d4a',3)+C(x,232,5.5,['#ff9fc6','#ffe46b','#fff'][i%3])).join('')),
+  balc(P('M324 238c0 22 36 22 36 0Z','#cf2a12')+L('M334 252l-6 10M350 252l6 10','#111',3)+R(321,234,42,4,'#111',2)+L('M334 226c-4-6 4-8 0-14M348 226c-4-6 4-8 0-14','#fff',3)),
+  balc(L('M322 262V210h46v52M332 210v34M358 210v34','#8a5426',3.5)+R(328,242,34,6,'#ffe46b',3))],
+ [L('M80 144H44','#111')+P('M46 146h28v52l-14-9-14 9Z','#1f5fae')+C(60,164,7,'#ffe46b'),
+  L('M80 142C60 150 40 150 18 142','#111',2)+[[26,150,'#ff3b1f'],[44,154,'#ffe46b'],[62,152,'#ff9fc6']].map(([x,y,c])=>L(`M${x} ${y-6}v6`,'#111',2)+R(x-7,y,14,20,c,7)).join(''),
+  L('M77 268C66 240 80 220 68 196S76 160 70 142','#2f7d4a',4)+[[62,250],[78,236],[64,220],[77,206],[60,190],[76,176],[62,160],[74,146]].map(([x,y],i)=>P(`M${x} ${y}c-9-2-11-12-3-15 10 0 12 11 3 15Z`,i%2?'#4fae63':'#2f7d4a')).join('')],
+ [at(340,34,P('M-40 0C-40-26 32-26 44 0C32 24-40 24-40 0Z','#ff3b1f')+P('M-40 0l-10-13v26Z','#cf2a12')+R(-10,17,22,8,'#111',4)+R(-26,-4,52,7,'#fff',3)),
+  at(346,40,P('M-26-10C-26-42 26-42 26-10C26 4 10 14 8 20H-8C-10 14-26 4-26-10Z','#ffe46b')+P('M-9-33C-16-10-10 8-5 20H5C10 8 16-10 9-33Z','#ff3b1f')+L('M-7 20l2 10M7 20l-2 10','#111',2)+R(-8,30,16,11,'#8a5426',3)),
+  L('M306 88C330 84 322 62 342 54','#111',1.5)+P('M342 56l-18-26 26-20 20 30Z','#1f5fae')+P('M350 10l20 30-28 16Z','#9fcaff')+[[330,68],[322,80]].map(([x,y])=>P(`M${x} ${y}l-7-5v10ZM${x} ${y}l7-5v10Z`,'#ff3b1f')).join('')]];
+const OBOX=['8 336 86 68','16 262 72 66','304 200 84 72','10 134 78 72','292 0 98 92'];
+const LV=[['your first desk','Set up your first desk',['Garage','Kitchen table','Standing desk']],['an office pet','Adopt an office pet',['Cat','Dog','Tortoise']],
+['a team room','Fit out the team room',['Beanbags','Long table','Hammocks']],['a sign','Hang a sign',['Neon','Coffee cup','Star']],
+['a canteen','Open the canteen',['Noodle bar','Coffee bar','Pizza oven']],['a balcony','Add a balcony',['Flowers','Barbecue','Swing seat']],
+['a break floor','Add a break floor',['Ping-pong','Arcade','Library slide']],['the side wall','Dress the side wall',['Banner','Lanterns','Ivy']],
+['the roof','Finish the roof',['Garden','Pool','Observatory']],['the sky','Put something in the sky',['Airship','Balloon','Kite']]];
+const HIRES=[['Mei','Head of Snacks'],['Tomas','Chief Spreadsheet Officer'],['Aroha','Variance Detective'],['Kofi','Director of Good Chairs'],['Yuki','Stakeholder Whisperer'],['Priyanka','Budget Gardener'],['Lachlan','Head of Plan B'],['Zainab','Value Chain Mechanic'],['Wen','Cash Cow Keeper'],['Marta','Risk Radar'],['Hugo','Minister of Whiteboards'],['Siti','Five Forces Bouncer'],['Noor','Life Cycle Coach'],['Jun','Question Mark Handler'],['Bea','Professor of Pivot Tables'],['Malik','Sustainability Scout'],['Ling','Coffee Forecaster'],['Oskar','Strategy Lead'],['Dewi','Ethics Compass'],['Finn','Chief Fun Officer']];
+const COL=['#1f5fae','#ff9fc6','#ffe46b','#8f5bd6','#fff','#ff3b1f','#2f7d4a'];
+// before the first save, days already in the Daily 5 streak count as hires
+const get=()=>{const c=store.get('co',{});return{name:'',hires:streak(),hd:store.get('dstreak',{last:-9}).last,pk:null,...c,m1:{pick:[],...c.m1}}},put=c=>store.set('co',c);
+const esc=t=>String(t).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
+const cleared=c=>c.m1.pick.length,Y=f=>334-f*66;
+const room=(f,v)=>{const[b,x]=ROOM[f][v];return b==='roof'?x:R(0,0,220,66,b)+R(0,62,220,4,'#111')+x};
+// where hire j stands: spread over the built floors, or on the pavement before there are any
+function spot(j,fl){const xs=[24,182,150,96,44];if(!fl)return[120+j%8*24,426];const f=j%(fl+1);if(f===fl)return[[330,20,354,376][Math.floor(j/(fl+1))%4],408];return[85+xs[(Math.floor(j/(fl+1))+f)%5],Y(f)+62]}
+function scene(c,o={}){const p=c.m1.pick,has=i=>p[i]!=null,g=(i,x)=>`<g${o.pop===i?' class="cpop"':''}>${x}</g>`,fl=[0,2,4,6].filter(has).length;
+ let s=R(-600,-600,1600,1100,'#ffd9e6')+C(300,52,22,'#fff')+P('M-600 400V250h500V210h60v-60h46v90h40v-70h34v230Z','#ffc0d6')+P('M300 400V180h40v40h30v-100h44v90h60v60h600v130Z','#ffc0d6')+R(-600,400,1600,900,'#8d86a8')+R(-600,400,1600,8,'#c5bfd8');
+ if(has(9))s+=g(9,OUT[4][p[9]]);
+ if(!has(0))s+=at(195,400,L('M-60 0v-34M60 0v-34M-66-28H66M-66-12H66','#fff',4));
+ for(let f=0;f<5;f++)if(has(2*f))s+=`<g transform="translate(85 ${Y(f)})">${g(2*f,(f<4?R(-6,-6,232,72,'#111')+R(218,-6,8,72,'#3a3a3a'):'')+room(f,p[2*f]))}</g>`;
+ [1,3,5,7].forEach((i,k)=>{if(has(i))s+=g(i,OUT[k][p[i]])});
+ for(let j=0;j<Math.min(c.hires,HIRES.length);j++){const[x,y]=spot(j,fl);s+=`<g data-h="${j}">${o.mini?'':`<rect x="${x-14}" y="${y-40}" width="28" height="44" fill="transparent"/>`}${man(x,y,COL[j%7],.95)}</g>`}
+ if(c.name)s+=`<text x="195" y="${o.mini?430:436}" text-anchor="middle" font-size="21" font-weight="600" letter-spacing="-.5" fill="#fff">${esc(c.name)}</text>`;
+ if(o.ghost!=null){const i=o.ghost,[x,y,w,h]=i%2?[[14,342,76,56],[18,272,64,54],[312,204,72,62],[14,140,66,62],[304,6,80,64]][(i-1)/2]:[81,Y(i/2)+2,228,58];s+=`<g class="cnext"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>${L(`M${x+w/2-9} ${y+h/2}h18M${x+w/2} ${y+h/2-9}v18`,'#fff',5)}</g>`}
+ return s}
+const svg=(c,o,cls,box='0 0 390 462',lab='Your company')=>`<svg class="${cls}" viewBox="${box}" role="img" aria-label="${lab}">${scene(c,o)}</svg>`;
+let lv=null,run=null,trial=0,mode='';
+const El=()=>$('#company');
+function start(){run=null;mode='';const c=get();put(c);c.pk!=null?pick():view()}
+function view(pop){$('#ctx').innerHTML=CO.label();const c=get(),n=cleared(c),l=LV[n],el=El(),h=Math.min(c.hires,HIRES.length);
+ const intro=c.name?esc(c.name):'Your company';
+ el.innerHTML=`<div class="scr csc">${svg(c,{pop,ghost:l&&!mode?n:null},'cs1')}<div class="pan">${wave(1,'#111')}${
+ mode==='name'?`<h2>Name your company</h2><form id="cf"><input class="fld" id="cn1" maxlength="18" value="${esc(c.name)}" placeholder="Up to 18 letters" aria-label="Company name" autocomplete="off"><button class="go">Save name <span>✓</span></button></form><button class="hm" id="cb">Cancel</button>`
+ :mode==='redo'?`<h2>Redesign something</h2><p>Answer 4 questions, then choose again.</p><div class="cch">${LV.slice(0,n).map((x,i)=>`<button data-l="${i}">${x[0].replace(/^(a|an|the|your first) /,'').replace(/^./,m=>m.toUpperCase())}</button>`).join('')}</div><button class="hm" id="cb">Cancel</button>`
+ :`<h2>${l?`Level ${n+1}: ${l[0]}`:`${intro} is built.`}</h2><p id="cp" aria-live="polite">${l?`${PARTS[n>>1].w.slice(0,-1)}, ${PARTS[n>>1].pp}. Answer 4 questions, then choose the design.`:(c.hires<HIRES.length?'Every Daily 5 still hires someone new. ':'')+'You can redesign any part.'}</p><button class="go" id="cg">${l?'Play level '+(n+1):'Redesign something'} <span>→</span></button><div class="ctw"><button id="cnm">${c.name?'Rename':'Name it'}</button>${l&&n?'<button id="crd">Redesign</button>':''}<a href="#home">Back to home</a></div>`}</div></div>`;
+ const on=(q,f)=>{const e=el.querySelector(q);if(e)e.onclick=f};
+ on('#cg',()=>{if(l)play(n);else{mode='redo';view()}});on('#cnm',()=>{mode='name';view();$('#cn1').focus()});on('#crd',()=>{mode='redo';view()});on('#cb',()=>{mode='';view()});
+ el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>play(+b.dataset.l));
+ if($('#cf'))$('#cf').onsubmit=e=>{e.preventDefault();const k=get();k.name=$('#cn1').value.trim().slice(0,18);put(k);mode='';view()};
+ if(!mode)el.querySelectorAll('[data-h]').forEach(g=>g.onclick=()=>{const[a,b]=HIRES[+g.dataset.h];$('#cp').textContent=a+', '+b+'. Joined after a Daily 5.'});
+ if(h&&l&&!mode&&!store.get('coTap',0)){$('#cp').insertAdjacentText('beforeend',' Tap a person to see who they are.');store.set('coTap',1)}}
+// 4 questions from the part: ones you missed or haven't seen come first, then the ones you saw longest ago
+function play(i){lv=i;mode='';const part=i>>1,seen=store.get('coq',{}),ids=[...QUICK[part].map((q,j)=>`q${part}-${j}`),...CASES.map((q,j)=>'s'+j).filter(id=>partOfId(id)===part)];
+ const w=id=>seen[id]?(seen[id].ok?1e6+seen[id].d:0):1;
+ const todo=ids.map(id=>[id,w(id)+Math.random()*.5]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
+ run={todo,done:0,again:new Set()};ask()}
+function ask(){const part=lv>>1,P0=PARTS[part],id=run.todo[0],qk=id[0]==='q',[pg,sit,q,opts,why]=qk?(([,g,b,o,y])=>[g,'',b,o,y])(QUICK[part][+id.split('-')[1]]):CASES[+id.slice(1)],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5),el=El();let fin=false;
+ el.innerHTML=scr(P0.bg,P0.deep,`<div class="hd" style="color:${P0.fg}"><span>Level ${lv+1} · ${P0.w.slice(0,-1)}</span><span>${run.done+1} / 4</span></div><div class="prog">${[0,1,2,3].map(d=>`<i class="${d<run.done?'on':''}" style="${P0.k==='C'?'background:'+(d<run.done?'var(--Ci)':'rgba(128,128,128,.4)'):''}"></i>`).join('')}</div>
+ ${sit?`<p class="cs" style="color:${P0.fg};padding:18px 18px 0;margin:0;font-size:17px;line-height:1.35">${sit}</p>`:''}<p class="${sit?'ask':'q'}" style="color:${P0.fg};${sit?'':'font-size:clamp(27px,8vw,36px)'}">${q}</p><div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
+ <div class="pan">${wave(run.done,'#111')}<p id="cw2" aria-live="polite">Pick one.</p><button class="hm" id="cq"><span aria-hidden="true">←</span> Back to your company</button></div>`);
+ el.querySelector('#cq').onclick=()=>{run=null;view()};
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.j==='0',first=!run.again.has(id);
+  b.classList.add(ok?'right':'wrong');if(!ok)el.querySelector('.opt[data-j="0"]').classList.add('right');
+  if(first){const s=store.get('coq',{});s[id]={ok,d:today()};store.set('coq',s);
+   if(!qk)rate(id,ok?2:0);else if(!ok){const card=QUICK[part][+id.split('-')[1]][0];if(card!=null)rate('c'+card,0)}}
+  run.todo.shift();if(ok)run.done++;else{run.again.add(id);run.todo.push(id)}
+  const end=!run.todo.length;if(end){const c=get();c.pk=lv;put(c)}
+  el.querySelector('#cw2').innerHTML=`<b>${ok?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>${ok?'':' You\'ll get it again before the level ends.'}`;
+  el.querySelector('#cq').hidden=end;
+  el.querySelector('#cw2').insertAdjacentHTML('afterend',`<button class="go" id="cx" ${end?'style="background:var(--E)"':''}>${end?LV[lv][1]:'Next'} <span>→</span></button>`);
+  el.querySelector('#cx').onclick=()=>{if(end){trial=null;pick()}else ask()};el.querySelector('.pan').scrollIntoView({block:'end'})})}
+function pick(){const c=get(),i=c.pk,l=LV[i],el=El();if(trial==null)trial=c.m1.pick[i]??0;
+ const t={...c,name:'',m1:{pick:[...c.m1.pick]}};t.m1.pick[i]=trial;
+ el.innerHTML=`<div class="scr csc">${svg(t,{pop:i},'cs1')}<div class="pan">${wave(2,'#111')}<h2>${l[1]}</h2><div class="cpk">${l[2].map((n,v)=>`<button data-v="${v}" aria-pressed="${v===trial}"><svg viewBox="${i%2?OBOX[i>>1]:'0 -6 220 78'}" preserveAspectRatio="xMidYMid ${i%2?'meet':'slice'}" aria-hidden="true">${i%2?OUT[i>>1][v]:room(i>>1,v)}</svg>${n}</button>`).join('')}</div><button class="go" id="ck" style="background:var(--E)">Keep this one <span>✓</span></button></div></div>`;
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{trial=+b.dataset.v;pick()});
+ el.querySelector('#ck').onclick=()=>{const k=get();k.m1.pick[i]=trial;k.pk=null;put(k);trial=null;view()}}
+// called once when a Daily 5 is finished
+function hire(){const c=get();if(c.hd!==today()){c.hires++;c.hd=today()}put(c)}
+function hiredToday(){const c=get(),j=c.hires-1;return c.hd===today()&&HIRES[j]?`<div class="chi"><svg viewBox="-16 -42 32 44" width="48" height="66" aria-hidden="true">${man(0,0,COL[j%7])}</svg><p><b>${HIRES[j][0]} joined your company.</b><br>${HIRES[j][1]}</p></div>`:''}
+function card(){const c=get(),n=cleared(c),top=Math.max(0,Y(Math.max(1,Math.min(4,n+1>>1)))-(n>=9?70:40));
+ return `${svg(c,{mini:true,ghost:n<10?n:null},'cmini',`0 ${top} 390 ${442-top}`,'Your company so far')}<span class="ccap"><span>${c.name?esc(c.name):'Your company'}</span><small>${c.pk!=null?'A design is waiting':n<10?`Level ${n+1} of 10: ${LV[n][0]}`:'Built. Redesign it'} →</small></span>`}
+return{start,card,hire,hiredToday,label:()=>{const c=get();return`<b>Company.</b> ${cleared(c)} / 10`}}})();
+
 /* ---------- routing ---------- */
-const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index','remind'];
+const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index','remind','company'];
 let cardPart=null;
-const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics',remind:()=>'<b>Nudge.</b> daily'};
+const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics',remind:()=>'<b>Nudge.</b> daily',company:()=>CO.label()};
 function route(){let h=location.hash.slice(1);cardPart=null;
   const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
   const bm=h.match(/^boss(?:-([a-e]))?$/);if(bm){const all=store.get('boss',{});bp=bm[1]?'abcde'.indexOf(bm[1]):Math.max(0,BOSSES.findIndex((x,i)=>!((all[PARTS[i].k]||0)>=x.q.length-1)));h='boss'}
@@ -373,7 +559,7 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
   document.querySelectorAll('#bar nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v||(a.dataset.v==='home'&&!['index','check'].includes(v))));
   $('#ctx').innerHTML=CTX[v]();window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
-  ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart})[v]();}
+  ({home,check:chkStart,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart,company:CO.start})[v]();}
 addEventListener('hashchange',route);
 /* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -429,7 +615,7 @@ function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushMan
   if(tog)tog.onclick=async()=>{tog.disabled=true;msg(on?'Turning off…':'Turning on…');try{await(on?remOff():remOn());remStart()}catch(e){tog.disabled=false;msg(e.message||'Something went wrong. Try again.')}};}
 
 /* ---------- home ---------- */
-function home(){const p=store.get('profile',null),bossB=store.get('boss',{});
+function home(){$('#cco').innerHTML=CO.card();const p=store.get('profile',null),bossB=store.get('boss',{});
   $('#bands').innerHTML=PARTS.map((P,i)=>{const[done,n]=heldIn(i),left=1-done/n,clr=(bossB[P.k]||0)>=BOSSES[i].q.length-1;
     return `<a class="band" href="#part-${P.k.toLowerCase()}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${clr?'<span class="clr">Cleared</span>':''}${P.k} · ${done}/${n}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
   const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null,cleared=BOSSES.filter((x,i)=>(bossB[PARTS[i].k]||0)>=x.q.length-1).length;
@@ -570,9 +756,9 @@ function dailyPick(){const m=mem(),t=today(),ids=[...CARDS.map((c,i)=>'c'+i),...
 let dd;
 function dailyStart(){const t=today(),s=store.get('d5',null);dd=s&&s.day===t?s:{day:t,ids:dailyPick(),i:0,ok:0,done:false};store.set('d5',dd);dailyShow()}
 function dailyShow(){const el=$('#daily');
- if(dd.i>=dd.ids.length){if(!dd.done){dd.done=true;const s=store.get('dstreak',{last:-9,n:0}),t=today();if(s.last!==t){s.n=s.last===t-1?s.n+1:1;s.last=t;store.set('dstreak',s)}}store.set('d5',dd);
-  const n=streak();el.innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>Daily 5</span><span>done</span></div><p class="q" style="padding-top:34px">${dd.ok} of 5 held. <span>${n} day${n===1?'':'s'} in a row.</span></p><p class="cs" style="padding:18px 18px 0;margin:0;font-size:17px;line-height:1.4">Blanks come back tomorrow. Anything you nailed comes back later, just before you'd forget it. Skip a few days and the pebbles on the home screen grow back.</p>
-  <div class="pan" style="margin-top:auto">${wave(3,'#111')}<button class="go" id="more">5 more for extra practice <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);
+ if(dd.i>=dd.ids.length){if(!dd.done){dd.done=true;const s=store.get('dstreak',{last:-9,n:0}),t=today();if(s.last!==t){s.n=s.last===t-1?s.n+1:1;s.last=t;store.set('dstreak',s)}CO.hire()}store.set('d5',dd);
+  const n=streak();el.innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>Daily 5</span><span>done</span></div><p class="q" style="padding-top:34px">${dd.ok} of 5 held. <span>${n} day${n===1?'':'s'} in a row.</span></p><p class="cs" style="padding:18px 18px 0;margin:0;font-size:17px;line-height:1.4">Blanks come back tomorrow. Anything you nailed comes back later, just before you'd forget it. Skip a few days and the pebbles on the home screen grow back.</p>${CO.hiredToday()}
+  <div class="pan" style="margin-top:auto">${wave(3,'#111')}<a class="go" href="#company" style="background:var(--E)">Go to your company <span>→</span></a><button class="go" id="more">5 more for extra practice <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);
   $('#more').onclick=()=>{dd={day:today(),ids:dailyPick(),i:0,ok:0,done:true};store.set('d5',dd);dailyShow()};return}
  const id=dd.ids[dd.i],P=PARTS[partOfId(id)],head=`<div class="hd" style="color:${P.fg}"><span>Daily 5 · ${dd.i+1} / 5 · ${P.w.slice(0,-1)}</span><span>${id[0]==='c'?'p. '+CARDS[+id.slice(1)][1]:CASES[+id.slice(1)][0]}</span></div><div class="prog">${dd.ids.map((x,j)=>`<i class="${j<dd.i?'on':''}" style="${P.k==='C'?'background:'+(j<dd.i?'var(--Ci)':'rgba(255,255,255,.25)'):''}"></i>`).join('')}</div>`;
  const next=ok=>{if(ok)dd.ok++;dd.i++;store.set('d5',dd);dailyShow()};

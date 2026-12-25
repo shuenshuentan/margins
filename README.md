@@ -8,6 +8,7 @@ Module 1 of Strategic Management Accounting is loaded; more modules get added as
 - **Learner check** (3 min): 5 preference questions, 4 tiny lessons (draw / say / write / do), then 4 recall questions. Recall counts double, so the result is based on what actually stuck.
 - **Post-it deck**: flashcards in the same colour key as the paper post-its (yellow = definitions, pink = lists, green = exam moves, blue = section tabs).
 - **Daily 5**: five mixed questions a day from every part. Spaced review in boxes: blanks come back tomorrow, nailed ones come back later (1, 3, 7, 14, 30 days). Completing it keeps your streak. Pebbles on the home screen grow back when cards go overdue.
+- **Your company**: a building that grows as you study. Module 1 has 10 levels, two per part. Clear 4 questions to finish a level, then pick one of three designs for a floor or something outside it. Missed questions come back before the level ends, and send their post-it back to the Daily 5. Each finished Daily 5 hires a new person.
 - **Boss cases**: one longer scenario per part with 4 linked questions. Get 3 or more to mark the part Cleared.
 - **Say it, then check**: post-its, cases and the Daily 5 ask you to answer from memory first, then rate yourself Blank / Close / Nailed it.
 - **Cases**: 22 exam-style scenarios with four options each, covering SWOT, PEST/PESTEL, CSFs, SMA vs traditional MA, CSR and GRI reporting, EMA, ethics and which tool fits which task. Each answer explains why and gives the textbook page.
