@@ -497,8 +497,10 @@ function scene(c,o={}){const p=c.m1.pick,has=i=>p[i]!=null,g=(i,x)=>`<g${o.pop==
  [1,3,5,7].forEach((i,k)=>{if(has(i))s+=g(i,OUT[k][p[i]])});
  for(let j=0;j<Math.min(c.hires,HIRES.length);j++){const[x,y]=spot(j,fl);s+=`<g data-h="${j}">${o.mini?'':`<rect x="${x-14}" y="${y-40}" width="28" height="44" fill="transparent"/>`}${man(x,y,COL[j%7],.95)}</g>`}
  if(c.name)s+=`<text x="195" y="${o.mini?430:436}" text-anchor="middle" font-size="21" font-weight="600" letter-spacing="-.5" fill="#fff">${esc(c.name)}</text>`;
- if(o.ghost!=null){const i=o.ghost,[x,y,w,h]=i%2?[[14,342,76,56],[18,272,64,54],[312,204,72,62],[14,140,66,62],[304,6,80,64]][(i-1)/2]:[81,Y(i/2)+2,228,58];s+=`<g class="cnext"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>${L(`M${x+w/2-9} ${y+h/2}h18M${x+w/2} ${y+h/2-9}v18`,'#fff',5)}</g>`}
+ if(o.ghost!=null){const i=o.ghost,[x,y,w,h]=i%2?[[14,342,76,56],[18,272,64,54],[312,204,72,62],[14,140,66,62],[304,6,80,64]][(i-1)/2]:i===8?[87,Y(4)+2,216,62]:[81,Y(i/2)-4,228,68];s+=`<g class="cnext">${i%2?`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="20" fill="#fff" fill-opacity=".35" stroke="#fff" stroke-width="4" stroke-dasharray="10 9" stroke-linecap="round"/>`:slot(x,y,w,h)}${L(`M${x+w/2-9} ${y+h/2}h18M${x+w/2} ${y+h/2-9}v18`,'#fff',5)}</g>`}
  return s}
+// outline for the next floor: same size as the block that lands in it, square corners, a dash on every corner
+const slot=(x,y,w,h)=>R(x,y,w,h,'#fff" fill-opacity=".35')+[[x,y,w,0],[x+w,y,0,h],[x+w,y+h,-w,0],[x,y+h,0,-h]].map(([a,b,dx,dy])=>{const l=Math.abs(dx+dy),u=l/Math.round(l/19);return`<path d="M${a} ${b}l${dx} ${dy}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="square" stroke-dasharray="${u*.4} ${u*.6}" stroke-dashoffset="${u*.2}"/>`}).join('');
 const svg=(c,o,cls,box='0 0 390 462',lab='Your company')=>`<svg class="${cls}" viewBox="${box}" role="img" aria-label="${lab}">${scene(c,o)}</svg>`;
 let lv=null,run=null,trial=0,mode='';
 const El=()=>$('#company');
