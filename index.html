@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Margins</title>
-<meta name="claude:search" content="Margins is a phone-first study app for the CPA Australia Strategic Management Accounting module. Module 1 is split into five colour bands with wavy edges and pebbles that shrink as you learn. You take a learner check, flip post-it flashcards, answer exam-style scenario questions, sort sequences, place products on a BCG matrix, run number drills and search an exam index. Big grotesk type, flat colour fields and soft organic shapes.">
+<meta name="claude:search" content="Margins is a phone-first study app for the CPA Australia Strategic Management Accounting module. It covers all six modules, each split into five colour bands with wavy edges and pebbles that shrink as you learn. You take a learner check, flip post-it flashcards, answer exam-style scenario questions, sort sequences, place products on a BCG matrix, run number drills and search an exam index. Big grotesk type, flat colour fields and soft organic shapes.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -63,7 +63,7 @@ main{max-width:640px;margin:0 auto}
 #home .st{padding-bottom:18px}
 .mds{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px 18px 0}.mds button{min-height:46px;border-radius:23px;background:var(--soft);text-align:center;font-weight:500;font-size:18px}.mds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .band{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:118px;padding:8px 18px 14px;color:#111}
-.band .w{font-size:clamp(50px,15vw,64px);line-height:.9;letter-spacing:-.05em;font-weight:500}
+.band .w{font-size:calc(clamp(50px,15vw,64px)*var(--fit,1));line-height:.9;letter-spacing:-.05em;font-weight:500}
 .band .m{display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.3;text-align:right;flex:none}
 .peb{display:block;transition:width .6s,height .6s}
 .set{position:relative;background:#111;color:#fff;padding:14px 18px calc(40px + env(safe-area-inset-bottom))}
@@ -198,7 +198,7 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 .cnext{animation:cnext 1.6s infinite alternate ease-in-out}@keyframes cnext{to{opacity:.4}}
 .cco{display:block;margin:-22px 18px 44px;border-radius:30px;overflow:hidden;background:#111;color:#fff}
 .cmini{display:block;width:100%;max-height:300px}
-.ccap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 20px 16px;font-size:17px;font-weight:500}.ccap small{font-size:13px;font-weight:400;color:#b9b9b9;text-align:right}
+.ccap>span{white-space:nowrap}.ccap{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:14px 20px 16px;font-size:17px;font-weight:500}.ccap small{font-size:13px;font-weight:400;color:#b9b9b9;text-align:right}
 .chi{display:flex;align-items:center;gap:14px;margin:18px 18px 16px;padding:12px 18px;border-radius:26px;background:rgba(255,255,255,.55)}.chi svg{flex:none}.chi p{margin:0;line-height:1.35}
 @media(max-height:600px){.cpk svg{height:48px}#company .csc .pan{padding-bottom:16px}}
 </style>
@@ -488,7 +488,7 @@ function pick(how){const c=get(),i=c.b.pk,l=lev(i),el=El(),room0=!(i%2)&&i<8,fre
 function hire(){const c=get();if(c.hd!==today()){c.hires++;c.hd=today()}put(c)}
 function hiredToday(){const c=get(),j=c.hires-1;return c.hd===today()&&HIRES[j]?`<div class="chi"><svg viewBox="-16 -42 32 44" width="48" height="66" aria-hidden="true">${man(0,0,COL[j%7],1,j)}</svg><p><b>${HIRES[j][0]} joined your company.</b><br>${HIRES[j][1]}</p></div>`:''}
 function card(){const c=get(),n=cleared(c),top=Math.max(0,Y(Math.max(1,Math.min(4,n+1>>1)))-(n>=9?70:40));
- return `${svg(c,{mini:true,ghost:n<10?n:null},'cmini',`0 ${top} 390 ${442-top}`,'Your company so far')}<span class="ccap"><span>${c.name?esc(c.name):'Your company'}</span><small>${c.b.pk!=null?'A design is waiting':n<10?`Module ${mod}, level ${n+1} of 10: ${lev(n)[0]}`:`Building ${mod} is done`} →</small></span>`}
+ return `${svg(c,{mini:true,ghost:n<10?n:null},'cmini',`0 ${top} 390 ${442-top}`,'Your company so far')}<span class="ccap"><span>${c.name?esc(c.name):'Your company'}</span><small>${c.b.pk!=null?'A design is waiting':n<10?`M${mod}, level ${n+1} of 10: ${lev(n)[0]}`:`Building ${mod} is done`}&nbsp;→</small></span>`}
 return{start,card,hire,hiredToday,label:()=>{const c=get();return`<b>Company.</b> M${mod} ${cleared(c)} / 10`}}})();
 
 /* ---------- routing ---------- */
@@ -564,6 +564,7 @@ function home(){$('#cco').innerHTML=CO.card();const p=store.get('profile',null),
   $('#mods').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMod(+b.dataset.n);home();$('#ctx').innerHTML=CTX.home()});
   $('#bands').innerHTML=PARTS.slice(base(),base()+5).map((P,i)=>{const[done,n]=heldIn(base()+i),left=1-done/n,clr=isCleared(base()+i);
     return `<a class="band" href="#part-${P.id}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${clr?'<span class="clr">Cleared</span>':''}${P.k} · ${done}/${n}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
+  fitBands();
   const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null;
   $('#setNote').textContent=p?'ordered for a '+MODES[top][0]:'default order';
   $('#acts').innerHTML=r.map((a,i)=>`<a class="row${i===0&&p?' top':''}" href="#${a.id}"><span class="w">${a.w}</span><small>${actNote(a.id)}</small></a>`).join('');
@@ -572,6 +573,10 @@ function home(){$('#cco').innerHTML=CO.card();const p=store.get('profile',null),
   $('#d5').classList.toggle('done',!!did);$('#d5T').textContent=did?'Daily 5 done today. '+n+' day'+(n===1?'':'s')+' in a row':'Daily 5 · 3 min'+(n?' · keep your '+n+'-day streak':'');
   $('#remT').textContent='Daily study nudge · '+(nudgeOn()?'on':'off');
   $('#sStreak').textContent=n;const b=store.get(bestKey(),null);$('#sBest').textContent=b==null?'–':b+'/'+M.drills.length;}
+
+// long words like Scorecard shrink all five bands together until they clear the numbers on the right
+function fitBands(){const B=$('#bands');B.style.setProperty('--fit',1);B.style.setProperty('--fit',Math.min(1,...[...B.querySelectorAll('.band')].map(b=>{const r=document.createRange();r.selectNodeContents(b.querySelector('.w'));const w=r.getBoundingClientRect();return w.width?(b.querySelector('.m').getBoundingClientRect().left-12-w.left)/w.width:1})))}
+addEventListener('resize',fitBands);document.fonts?.ready.then(fitBands);
 
 /* ---------- learner check ---------- */
 const PREF=[
@@ -751,7 +756,8 @@ function drillShow(){if(di>=DRILLS.length){const b=store.get(bestKey(),0);if(sco
  $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<div class="hd"><span>${k}</span><span>${di+1} / ${DRILLS.length}</span></div><p class="q">${t}</p>
  <div style="padding:22px 18px 0;display:grid;grid-template-columns:1fr auto;gap:8px"><input class="fld" id="da" inputmode="decimal" placeholder="Your answer" aria-label="Your answer"><button class="go" id="dc" style="margin:0;width:auto;background:#111;color:#fff">Check</button></div>
  <div class="pan" style="margin-top:auto">${wave(di,'#111')}<p id="dw">Work it on paper first, then type the number.</p>${HM()}</div>`);
- const go=()=>{const v=+$('#da').value.replace(/[^0-9.]/g,''),r=Math.abs(v-DRILLS[di][2])<.006;if(r)score++;$('#dc').disabled=true;
+ const go=()=>{const x=$('#da').value.replace(/[^0-9.]/g,''),a=DRILLS[di][2],dp=(String(a).split('.')[1]||'').length;if(!/\d/.test(x)){$('#da').focus();return}
+  const r=Math.abs(x-a)<.006||(dp>0&&Math.abs(x-a)<=.5/10**dp);if(r)score++;$('#dc').disabled=true;
   $('#dw').innerHTML=`<b>${r?'Right.':'Not this time.'}</b> ${DRILLS[di][3]}`;$('#dw').insertAdjacentHTML('afterend','<button class="go" id="dn">Next <span>→</span></button>');$('#dn').onclick=()=>{di++;drillShow()}};
  $('#dc').onclick=go;$('#da').onkeydown=e=>{if(e.key==='Enter'&&!$('#dc').disabled)go()}}
 

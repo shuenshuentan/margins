@@ -1,21 +1,21 @@
 # Margins
 
 A phone-first study app for CPA Australia, built to live on the iPhone home screen.
-Module 1 of Strategic Management Accounting is loaded; more modules get added as the notes are built.
+All six modules of Strategic Management Accounting are loaded. Pick one with the 1 to 6 buttons on the home screen; the post-its, cases, drills and building follow it.
 
 ## What's in it
 
 - **Learner check** (3 min): 5 preference questions, 4 tiny lessons (draw / say / write / do), then 4 recall questions. Recall counts double, so the result is based on what actually stuck.
 - **Post-it deck**: flashcards in the same colour key as the paper post-its (yellow = definitions, pink = lists, green = exam moves, blue = section tabs).
-- **Daily 5**: five mixed questions a day from every part. Spaced review in boxes: blanks come back tomorrow, nailed ones come back later (1, 3, 7, 14, 30 days). Completing it keeps your streak. Pebbles on the home screen grow back when cards go overdue.
-- **Your company**: a building that grows as you study. Module 1 has 10 levels, two per part. Clear 4 questions to finish a level, then pick one of three designs for a floor or something outside it, and one of eight wallpapers or colours. The sky follows the time of day on the phone. Missed questions come back before the level ends, and send their post-it back to the Daily 5. Each finished Daily 5 hires a new person.
-- **Boss cases**: one longer scenario per part with 4 linked questions. Get 3 or more to mark the part Cleared.
+- **Daily 5**: five mixed questions a day. New ones come from the module you're studying, reviews from every module. Spaced review in boxes: blanks come back tomorrow, nailed ones come back later (1, 3, 7, 14, 30 days). Completing it keeps your streak. Pebbles on the home screen grow back when cards go overdue.
+- **Your company**: one building per module that grows as you study. Each has 10 levels, two per part. Clear 4 questions to finish a level, then pick one of three designs for a floor or something outside it, and one of eight wallpapers or colours. The sky follows the time of day on the phone. Missed questions come back before the level ends, and send their post-it back to the Daily 5. Each finished Daily 5 hires a new person.
+- **Boss cases**: one longer scenario per part (30 in all) with 4 linked questions. Get 3 or more to mark the part Cleared.
 - **Say it, then check**: post-its, cases and the Daily 5 ask you to answer from memory first, then rate yourself Blank / Close / Nailed it.
-- **Cases**: 22 exam-style scenarios with four options each, covering SWOT, PEST/PESTEL, CSFs, SMA vs traditional MA, CSR and GRI reporting, EMA, ethics and which tool fits which task. Each answer explains why and gives the textbook page.
-- **Sequences**: tap the steps into order (strategy cycle, Alpha's control loop, responsibility centres, PLC, business cycle).
-- **BCG sorter**: place products in the matrix, with the high-share-on-the-left trap built in.
-- **Number drills**: Alpha shortfall, Basel basis points, Ferguson Plarre payback.
-- **Exam index**: type the words a question uses, get the textbook page.
+- **Cases**: 22 to 25 exam-style scenarios per module with four options each. Each answer explains why and gives the textbook page.
+- **Sort**: tap the steps of a process into order.
+- **BCG sorter** (Module 1): place products in the matrix, with the high-share-on-the-left trap built in.
+- **Number drills**: calculations from the book, such as variances, EVM, NPV, activity-based costing and customer profitability.
+- **Exam index**: type the words a question uses, get the textbook page. Search covers all six modules.
 
 Progress is saved on the phone only (localStorage).
 
@@ -37,11 +37,12 @@ To change the window or time zone, edit `TZ_NAME`, `START_HOUR` and `END_HOUR` i
 
 ## Design notes
 
-Index × Flow: Inter Tight only, Module 1 split into five flat colour bands (Value, Strategy, Roles, Change, Tools) joined by soft wavy edges. Organic pebbles shrink as you learn each part. Study screens fill the screen with the part's colour, a big soft shape behind the question, and a black panel with a wavy top for actions. Inspired by Alright Studio.
+Index × Flow: Inter Tight only, each module split into five flat colour bands (Module 1: Value, Strategy, Roles, Change, Tools) joined by soft wavy edges. Organic pebbles shrink as you learn each part. Study screens fill the screen with the part's colour, a big soft shape behind the question, and a black panel with a wavy top for actions. Inspired by Alright Studio.
 
 ## Files
 
-- `index.html`: the whole app (content, styles, logic)
+- `index.html`: the app (styles and logic)
+- `content/sma-1.js` to `sma-6.js`: one file per module. The shape is explained at the top of `sma-1.js`. Progress is saved by position, so only add to the end of a list
 - `manifest.webmanifest`, `icon-*.png`: home-screen app settings and icon
 - `sw.js`: offline cache and notification handling
 - `scripts/send-reminder.mjs`, `.github/workflows/study-reminder.yml`: the daily nudge
