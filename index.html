@@ -61,6 +61,7 @@ main{max-width:640px;margin:0 auto}
 <!-- HOME -->
 <style>
 #home .st{padding-bottom:18px}
+.mds{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px 18px 0}.mds button{min-height:46px;border-radius:23px;background:var(--soft);text-align:center;font-weight:500;font-size:18px}.mds button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .band{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;min-height:118px;padding:8px 18px 14px;color:#111}
 .band .w{font-size:clamp(50px,15vw,64px);line-height:.9;letter-spacing:-.05em;font-weight:500}
 .band .m{display:flex;align-items:center;gap:10px;font-size:12px;line-height:1.3;text-align:right;flex:none}
@@ -73,7 +74,8 @@ main{max-width:640px;margin:0 auto}
 .chk{display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:16px 20px;border-radius:30px;background:#fff;color:#111;font-weight:500;font-size:17px}
 </style>
 <section id="home" class="view">
-  <p class="st"><b>Module 1, in five parts.</b> The bigger the pebble, the more work left.</p>
+  <div class="mds" id="mods" role="group" aria-label="Module"></div>
+  <p class="st"><b id="modT"></b> <span id="modN"></span></p>
   <a class="d5" id="d5" href="#daily"><span id="d5T">Daily 5 · 3 min</span><span aria-hidden="true">→</span></a>
   <a class="cco" id="cco" href="#company"></a>
   <div id="bands"></div>
@@ -239,6 +241,13 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 
 </main>
 
+<script>const SMA=[];</script>
+<script src="content/sma-1.js"></script>
+<script src="content/sma-2.js"></script>
+<script src="content/sma-3.js"></script>
+<script src="content/sma-4.js"></script>
+<script src="content/sma-5.js"></script>
+<script src="content/sma-6.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -256,196 +265,39 @@ const pill=(c='#111')=>`<svg viewBox="0 0 366 64" preserveAspectRatio="none" ari
 
 const HM=(c='')=>`<a class="hm ${c}" href="#home"><span aria-hidden="true">←</span> Back to home</a>`;
 
-/* ---------- content: SMA Module 1 (from the study outline) ---------- */
-const PARTS=[
-{k:'A',w:'Value.',pp:'pp. 1–5',bg:'var(--A)',deep:'#ff6a52',fg:'#111'},
-{k:'B',w:'Strategy.',pp:'pp. 6–10',bg:'var(--B)',deep:'light-dark(#e4e4df,#2a2a2a)',fg:'var(--ink)'},
-{k:'C',w:'Roles.',pp:'pp. 11–14',bg:'var(--C)',deep:'light-dark(#262626,#e0e0da)',fg:'var(--Ci)'},
-{k:'D',w:'Change.',pp:'pp. 15–31',bg:'var(--D)',deep:'#b3d6fb',fg:'#111'},
-{k:'E',w:'Tools.',pp:'pp. 32–43',bg:'var(--E)',deep:'#ffd21f',fg:'#111'}];
-const CARDS=[
-['y',1,'Define SMA, both halves','Creating sustainable value by (1) supporting strategy: form → select → implement → evaluate, and (2) giving financial + non-financial, internal + external information for resource allocation.','Two halves = two headings in your answer'],
-['p',3,'The 7 stakeholders','Shareholders, Lenders, Customers, Suppliers, Employees, Regulators, Community groups.','SLC SERC'],
-['y',4,'When is something "truly valuable"?','When it gives economic value to the organisation AND sustainable value to society.','The p. 4 test'],
-['p',6,'4 stages of strategic management','Analysis → Planning & choice → Implementation → Evaluation, then back to analysis.','A Plan Is Everything'],
-['g',7,'Where does strategy usually fail?','At implementation: a poor link between the strategic and operational levels.',''],
-['g',8,'A case says "missed target". Your headings?','Plan → Evaluate (actual vs budget) → Analyse (external + internal causes) → Control (change target / change course / coordinate).','Copy Alpha'],
-['p',10,'Why are services hard to manage?','Intangible, can\'t be Stored, Unique each time, unused capacity Lost forever.','I SUL'],
-['p',10,'Public sector 3Es','Economy: lowest cost for given quality. Efficiency: most output per input. Effectiveness: objectives achieved.',''],
-['g',13,'The MA is "too close" to the business unit. Risk and fix?','Risk: lost independence and conflicts of interest. Fix: separate compliance/control from performance/strategy roles.','Example 1.2'],
-['p',14,'IFAC\'s 4 roles for MAs','Creators, Enablers, Preservers and Reporters of value.','CEPR'],
-['p',18,'Fig 1.6: four causes of change','Global economy, Technology, Sustainability, Internal structures.','Good Teams Stay Informed'],
-['g',20,'Basel III: what does +5–10bp cost?','$50–$100 a year per $100,000 borrowed. Requirements: Capital, Leverage, Supervision, Disclosures.',''],
-['y',27,'APESB: duty and 5 principles','Public interest. Integrity, Objectivity, Professional competence & due care, Confidentiality, Professional behaviour.','I Only Prepare Clean Books'],
-['p',28,'Responsibility centres, least → most autonomy','Cost → Revenue → Profit → Investment.','Each adds one more thing to manage'],
-['g',29,'Offshoring vs outsourcing','Offshoring: your own overseas subsidiary. Outsourcing: another organisation does it. Franchising: the whole model outsourced.',''],
-['p',31,'Fig 1.8: what goes in management reports','Projects, Leading indicators, Competitors, Industry, Non-financial.','PLCIN'],
-['g',33,'4 ways to improve a value chain','Cut non-value-adding activities, use cheaper inputs, find new ways, link activities better than rivals.',''],
-['g',33,'Backward vs forward integration','Buy a supplier = backward (upstream). Buy a customer = forward (downstream).','Who acts decides it'],
-['p',36,'PLC: cash and profit by stage','Intro: heavy investment. Growth: highest profit. Maturity: cash up, profit down. Decline: cash may go negative.',''],
-['p',38,'BCG: the four boxes','Star (high growth, high share), Question mark (high growth, low share), Cash cow (low growth, high share), Dog (low, low).','Share runs high → low'],
-['p',39,'Porter\'s five forces','New entrants, Substitutes, Customers, Suppliers, Existing rivals.','New Students Can Score Excellently'],
-['p',41,'Business cycle: 4 phases','Boom, Recession, Depression, Recovery.',''],
-['g',8,'Strategic vs operational management (Table 1.1)','Strategic: survival, organisation-wide, long-term, non-routine, ambiguous, manages CSFs. Operational: specific operations, short/medium term, routine, no ambiguity, tactical.','CSFs live on the strategic side'],
-['p',12,'Table 1.2: traditional MA → SMA','Job/process costing → product costing + ABC/ABM. Budgets → life cycle analysis (social + environmental). Variance analysis → value chain analysis. Financial data → financial, operational, qualitative + competitor + industry data.','Inside-looking → outside-looking'],
-['p',26,'3 kinds of reporting MAs prepare','Environmental (impact on environment), Social (positive and negative social impact, incl. work conditions), Sustainability (economic + environmental + social; GRI).','Sustainability = the other two + economic'],
-['y',27,'What is EMA?','Environmental management accounting: tracks physical flows (materials, water, energy, waste, emissions) and environmental costs, not just financial transactions.','Kilograms as well as dollars'],
-['y',34,'SWOT in one line','Internal: Strengths, Weaknesses. External: Opportunities, Threats. Use strengths to exploit opportunities while managing weaknesses and threats.','SW inside, OT outside'],
-['g',35,'Distinctive vs reproducible capabilities','Distinctive (patents, brands, supplier relationships, licences) can give a sustainable advantage. Reproducible (most technical capabilities) can be copied.','Resource-based theory; core competency = what you do better'],
-['g',35,'Which tool for which question?','PLC + BCG: product portfolio. Porter\'s five forces: industry. PEST: wider external environment. SWOT pulls them together.',''],
-['p',41,'PEST and its variants','PEST: Political, Economic, Social, Technological. SLEPT adds Legal. PESTEL adds Environmental. STEEPLED adds Education and Demographics.','Each one adds to the last'],
-['g',41,'CSR: damage control or strategy?','Strategy. Porter and Kramer (2006): find social and environmental consequences, spot opportunities that help both society and the firm, choose CSR initiatives.','']];
-const partOf=p=>p<=5?0:p<=10?1:p<=14?2:p<=31?3:4;
+/* ---------- content: one file per module in content/, see the note at the top of content/sma-1.js ---------- */
+const MODS=SMA.map((m,n)=>n).filter(n=>n);
+const HUE=[{k:'A',bg:'var(--A)',deep:'#ff6a52',fg:'#111'},{k:'B',bg:'var(--B)',deep:'light-dark(#e4e4df,#2a2a2a)',fg:'var(--ink)'},{k:'C',bg:'var(--C)',deep:'light-dark(#262626,#e0e0da)',fg:'var(--Ci)'},{k:'D',bg:'var(--D)',deep:'#b3d6fb',fg:'#111'},{k:'E',bg:'var(--E)',deep:'#ffd21f',fg:'#111'}];
+// every part in the book: Module n owns PARTS[(n-1)*5] to +4. id is its link and boss key: a..e for Module 1, 2a..2e and so on after that
+const PARTS=MODS.flatMap(n=>SMA[n].parts.map((p,i)=>({...p,...HUE[i],m:n,id:(n>1?n:'')+'abcde'[i],end:+p.pp.match(/\d+$/)[0]})));
+const BOSSES=MODS.flatMap(n=>SMA[n].bosses),QUICK=MODS.flatMap(n=>SMA[n].quick),IX=MODS.flatMap(n=>SMA[n].ix.map(r=>[...r,n]));
+// cards and cases have saved ids: c0, c1.. and s0, s1.. in Module 1, c1000.. and s1000.. in Module 2, and so on
+const ITEM={},IDS={};
+MODS.forEach(n=>{IDS[n]=[];[['c','cards'],['s','cases']].forEach(([t,k])=>SMA[n][k].forEach((x,j)=>{const id=t+((n-1)*1000+j);ITEM[id]=x;IDS[n].push(id)}))});
+const modOf=id=>Math.floor(+id.slice(1)/1000)+1,pageNo=p=>parseInt(String(p).replace(/^\D+/,''));
+const partOfId=id=>{const n=modOf(id),p=pageNo(ITEM[id][id[0]==='c'?1:0]);return(n-1)*5+Math.min(4,PARTS.slice((n-1)*5,n*5).findIndex(P=>p<=P.end)>>>0)};
+// the module being studied. Home, the post-its, activities and the building follow it
+let mod=store.get('mod',1);if(!SMA[mod])mod=1;
+const setMod=n=>{if(n!==mod){mod=n;store.set('mod',n)}},base=()=>(mod-1)*5,isCleared=g=>(store.get('boss',{})[bossKey(g)]||0)>=BOSSES[g].q.length-1,bossKey=g=>PARTS[g].id.toUpperCase();
 const KIND={y:'Definitions',p:'Lists',g:'Exam moves'};
-const SEQS=[
-{t:'Strategic management cycle',p:'pp. 6–7',i:['Analysis','Planning & choice','Implementation','Evaluation'],c:1},
-{t:'Alpha\'s control loop',p:'pp. 8–9',i:['Plan','Evaluate','Analyse','Control'],c:1},
-{t:'Responsibility centres, least to most autonomy',p:'p. 28',i:['Cost centre','Revenue centre','Profit centre','Investment centre'],c:3},
-{t:'Product life cycle',p:'pp. 36–37',i:['Introduction','Growth','Maturity','Decline'],c:4},
-{t:'Business cycle',p:'pp. 41–42',i:['Boom','Recession','Depression','Recovery'],c:4}];
-const PRODS=[
-['A phone brand with 40% share in a market growing 20% a year.','Star'],
-['The dominant dishwashing liquid. The market barely grows.','Cash cow'],
-['A new smart ring: 2% share, but the market is doubling.','Question mark'],
-['A small DVD player maker in a shrinking market.','Dog'],
-['A supermarket\'s own-label milk: number one seller, flat demand.','Cash cow'],
-['An electric scooter start-up with a tiny share of a booming market.','Question mark']];
-const DRILLS=[
-['Alpha · p. 9','Alpha budgeted January sales of $165,000 and sold $130,000. Shortfall in dollars?',35000,'$165,000 − $130,000 = $35,000, about 21% under budget.'],
-['Basel III · p. 20','A business borrows $250,000. Rates rise 10 basis points. Extra cost a year?',250,'10bp = 0.10%. $250,000 × 0.10% = $250.'],
-['Ferguson Plarre · p. 16','The bakery spent $300,000 on green upgrades and saves $290,000 a year. Payback in years, 2 decimals?',1.03,'$300,000 ÷ $290,000 = 1.03 years.'],
-['Basel III · p. 20','A $400,000 loan rises 5 basis points. Extra cost a year?',200,'5bp = 0.05%. $400,000 × 0.05% = $200.']];
-const IX=[
-['define SMA, role of the management accountant','SMA definition','1',''],['vision, operations, external environment, information flow','Subject map','2','Fig 1.1'],
-['stakeholders, interested parties, broader value','Stakeholder groups','3','Fig 1.2'],['shareholder wealth, returns for risk, sustainable','Shareholder value','3–4',''],
-['willing to pay, cost lower than price, activities','Customer value, value chain','4','Fig 1.3'],['by-product, permission to operate','Stakeholder value','4',''],
-['society, harm, whose value','Whose viewpoint?','4–5','Fig 1.4'],['forward-looking, external information, compared to management accounting','SMA vs traditional MA','5, 12','Table 1.2'],
-['strategic management process, stages','4-stage cycle','6–7','Fig 1.5'],['strategic vs operational, long-term vs day-to-day, CSFs','Strategic vs operational','7–8','Table 1.1'],
-['budget, variance, plan evaluate analyse control','Alpha Pty Ltd','8–9','Ex 1.1'],['assumed knowledge, CVP, marginal costing','Operational support tools','9',''],
-['flatter organisations, delegated, line managers','SMA and line managers','9–10',''],['service, airline, capacity, intangible','Service industries','10',''],
-['council, public sector, economy efficiency effectiveness, 3Es','Public sector (3Es)','10–11','Q1.2'],['business partner, analyst, independence, objectivity','Role of MAs; partner vs overseer','11–13','Ex 1.2'],
-['skills, soft skills, competencies','IAESB skills','13–14','Table 1.3'],['creators, enablers, preservers, reporters','IFAC 4 roles','14',''],
-['challenges, innovation, intangibles, disruption','3 challenges; music; Ferguson Plarre','15–17','Ex 1.3, 1.4'],['causes of change, business environment','Four causes of change','17–18','Fig 1.6'],
-['GFC, GDP, austerity, debt','Economic turmoil, structural change','17–21','Tables 1.4, 1.5'],['bank, capital adequacy, Basel, basis points','Basel Accords','19–20','Ex 1.5'],
-['globalisation, tariff, trade barriers, transfer pricing','Globalisation; Lasserre\'s 4 drivers','21–23','Ex 1.6, 1.7'],['3D printing, cloud, BYOD, big data','Technology','23–25',''],
-['sustainability, CSR reporting, GRI','Sustainability and CSR reporting','25–26','Ex 1.8'],['EMA, physical flows, emissions, waste','Environmental management accounting','27',''],
-['ethics, WHS, public interest, APESB','Ethics','27','Ex 1.9'],['cost centre, profit centre, investment centre','Responsibility centres','28','Fig 1.7'],
-['outsourcing, offshoring, virtual teams, joint venture, alliance','Internal structures','28–30','Ex 1.10'],['management reports, real-time, leading indicators','Management reporting','30–31','Fig 1.8'],
-['which tool, support at each stage, operational tasks','SMA tools by task','31–32','Tables 1.6, 1.7'],['non-value-adding, linkages, vertical integration, JIT','Value analysis','32–34','Ex 1.11, 1.12'],
-['SWOT, strengths, core competency, distinctive capabilities','SWOT and internal analysis','34–35','Fig 1.9'],['life cycle, introduction, maturity, decline, penetration pricing','Product life cycle','36–37','Fig 1.10'],
-['star, cash cow, dog, question mark, portfolio','BCG matrix','37–38','Fig 1.11'],['industry analysis, define the industry, buyer power','External and industry analysis','38–39',''],
-['new entrants, barriers to entry, substitutes, supplier power','Porter\'s five forces','39–40',''],['PEST, PESTEL, regulation, deregulation','PEST and variants','40–41',''],
-['Porter and Kramer, CSR strategy','CSR as strategic opportunity','41',''],['boom, recession, business cycle, scenarios','Business cycle','41–42','Ex 1.14']];
-
-const CASES=[
-['pp. 34–35','A boutique hotel\'s staff get glowing reviews. A budget chain is about to open next door.','In the hotel\'s SWOT, the new budget chain is a…',['Threat','Opportunity','Weakness','Strength'],'External and harmful, so a threat. Strengths and weaknesses are internal (S, W). Opportunities and threats come from outside (O, T). The good staff are a strength.'],
-['p. 35','A bakery has a patented recipe and a ten-year exclusive deal with its flour mill. Its ovens are standard and any rival could buy them.','Under resource-based theory, the patent and the supplier deal are…',['Distinctive capabilities','Reproducible capabilities','Core weaknesses','External opportunities'],'Only distinctive capabilities (patents, strong brands, supplier relationships, government licences) give a sustainable advantage. The ovens are reproducible: most technical capabilities can be copied.'],
-['p. 35','You must pick tools for a SWOT. One looks at the product portfolio, one at the industry, one at the wider environment.','Which pairing is right?',['PLC & BCG: portfolio. Five forces: industry. PEST: environment','BCG: industry. PEST: portfolio. Five forces: environment','PEST: portfolio. PLC: industry. BCG: environment','Five forces: portfolio. BCG: environment. PLC: industry'],'The book says it straight: PLC and the BCG matrix analyse the product portfolio, Porter\'s five forces analyses the industry, and PEST addresses the external environment.'],
-['pp. 37–38','A product sits in a shrinking market and has never really taken off. Product life cycle analysis assumes every product grows and matures.','Which tool does NOT make that assumption?',['BCG matrix','Product life cycle','PEST analysis','Value chain analysis'],'BCG has no time element and doesn\'t assume all products grow and mature. Some never reach growth (dogs), some grow but never dominate (question marks). Used together, the two give a fuller picture.'],
-['pp. 39–40','Your client supplies Australian supermarkets. Coles and Woolworths sell 60–70% of the country\'s groceries.','Which tool best frames how much power they hold over your client?',['Porter\'s five forces','BCG matrix','Product life cycle','SWOT strengths list'],'Buyer power is Force 3 of Porter\'s five forces. The book uses this exact example: two buyers with most of the market means buyer power is high. Quantify it: how many buyers, and each one\'s share.'],
-['p. 40','A small software firm sells a niche tool. One of its suppliers is a global tech giant, and there is no other supplier for that input.','Why is the supplier powerful here?',['It is much larger and has no substitute','It buys large quantities from the firm','It can switch suppliers cheaply','It is a new entrant'],'Suppliers have power when they are much larger than the buyer, can integrate forward, have no alternatives, or provide an input that matters to the buyer\'s value. Buying large quantities is a source of customer power, not supplier power.'],
-['pp. 40–41','The government announces it will ban vape sales to anyone under 21.','In a PEST analysis, this belongs under…',['Political (and legal)','Economic','Social','Technological'],'Regulation is the key issue on the political and legal side. The book\'s example: tobacco and alcohol can\'t be sold to minors.'],
-['p. 41','Two quarters of negative GDP growth are reported and unemployment is rising.','Which PEST factor is this, and what issue does it raise?',['Economic: the business cycle','Social: CSR','Political: regulation','Technological: big data'],'The business cycle is the economic dimension. Two quarters of negative GDP growth is the usual definition of a recession. Plan for negative, zero, low and high growth scenarios.'],
-['p. 41','Your manager wants a PEST analysis that also covers legal and environmental factors, but not education or demographics.','What is it called?',['PESTEL','SLEPT','STEEPLED','SWOT'],'SLEPT adds Legal to PEST. PESTEL adds Environmental to SLEPT. STEEPLED adds Education and Demographics to PESTEL.'],
-['p. 8','A new CFO asks you to sort tasks into strategic and operational management.','Which one is strategic?',['Managing the organisation\'s critical success factors','Routine day-to-day activities','Short- to medium-term focus','Work with no ambiguity'],'Table 1.1: strategic management manages CSFs, is long-term, organisation-wide, non-routine, sometimes very ambiguous, and directly linked to survival. The other three describe operational management.'],
-['pp. 5, 12','A report compares your unit costs with estimates of competitors\' cost structures and industry trends.','This is typical of…',['Strategic management accounting','Traditional management accounting','Financial reporting','External audit'],'SMA is forward-looking and evaluates external information (costs, prices, market share, competitors, suppliers). Traditional management accounting focuses on internal information. Financial reporting and audit have a compliance focus.'],
-['p. 12','A firm moving to SMA asks what replaces its traditional variance analysis in Table 1.2.','Which pair is right?',['Variance analysis → value chain analysis','Budgets → job costing','Financial data → variance analysis','Job costing → budgets'],'Table 1.2 pairs: job and process costing → product costing and ABC/ABM; budgets → life cycle analysis (incl. social and environmental costs); variance analysis → value chain analysis; financial data → financial, operational and qualitative data, competitor cost structures, industry and economy analysis.'],
-['p. 26','A mining company publishes one report on its economic, environmental and social impacts.','This is…',['Sustainability reporting','Environmental reporting','Social reporting','Management reporting'],'Sustainability reporting combines environmental and social information with economic performance. The GRI defines it as reporting publicly on economic, environmental and social impacts.'],
-['p. 26','A clothing label reports on conditions in its suppliers\' factories, including the problems it found.','This is…',['Social reporting','Environmental reporting','Sustainability reporting','Financial reporting'],'Social reporting acknowledges social impact, positive and negative, including the effect on employees (conditions of work) and on the community.'],
-['p. 27','A factory\'s accounting system records dollars only. The board wants kilograms of waste, litres of water and energy use tracked next to costs.','What should you set up?',['Environmental management accounting (EMA)','A standard accounting information system','More variance analysis','A BCG matrix'],'EMA systems capture physical flows (materials, water, energy, waste, emissions) as well as environmental costs. A standard AIS only captures financial transactions.'],
-['p. 41','The board treats CSR as public relations damage control.','What would Porter and Kramer (2006) say?',['Treat CSR as a strategic opportunity','Keep it as damage control','Leave CSR to the marketing team','Ignore it unless it\'s legally required'],'Porter and Kramer argue CSR affects competitive position. Their framework identifies social and environmental consequences, finds opportunities that benefit both society and the firm, and picks which CSR initiatives to pursue.'],
-['p. 27','The cheapest option is to move production to a country where factories have poor work health and safety. Your analysis only covers cost.','As the management accountant, you should…',['Put the WHS risk into the decision analysis','Report the cost saving only','Leave ethics to the board','Recommend the move since it\'s cheapest'],'APESB: act in the public interest, with integrity, objectivity, competence and due care, confidentiality and professional behaviour. Ignoring serious WHS issues (think Rana Plaza, Example 1.9) would breach this.'],
-['p. 32','Management has three possible strategies and asks you to rank them.','At the strategic planning and choice stage, Table 1.6 says use…',['Capital budgeting (DCF) and strategic costs/benefits','BSC results and product profitability','Competitor cost estimates','KPIs measuring success achieved'],'Table 1.6: internal analysis → BSC, PLC costing, product profitability. External analysis → competitor costs, supplier and customer intelligence. Planning and choice → DCF plus strategic costs/benefits. Implementation → timely costings and results. Evaluation → KPIs.'],
-['p. 32','A strategy was rolled out last year. The board asks whether it worked and whether the estimates were accurate.','Which strategic task is this?',['Strategic evaluation','Strategic implementation','External analysis','Strategic planning and choice'],'Evaluation: KPIs that measure the success achieved, and a review of the process itself (accurate estimates and costings, right performance measures and incentives).'],
-['p. 32','You collate the sales, production and logistics budgets so the three departments line up.','In Table 1.7, this operational task is…',['Coordinating','Planning','Controlling','Rewarding'],'Collating budgets allows coordination between departments. Planning uses budgets, forecasts and historical data. Controlling finds causes of variance. Rewarding measures performance as a basis for incentives.'],
-['p. 39','A company asks whether cars and motorcycles are one industry before running its industry analysis.','Why does this matter?',['A wrong definition can miss links or key differences','It only matters for the BCG matrix','Industries are always defined globally','It decides the company\'s tax rate'],'Industry analysis starts by defining the industry. Too narrow can miss links across products and markets. Too broad can miss important differences. If they are separate industries, each needs its own strategy.'],
-['p. 33','A retailer finds that storing stock in a warehouse costs a lot and customers don\'t pay any more for it.','In value chain terms, the storage is…',['A non-value-adding activity to minimise','A primary activity to expand','A linkage to strengthen','A distinctive capability'],'Non-value-adding means customers don\'t compensate the organisation for the cost. The book\'s own example is storing inventory. Minimise or eliminate it, for example with a JIT system (p. 34).']];
-
-const BOSSES=[
-{t:'FreshCo\'s price war',s:'FreshCo, a supermarket chain, wants more market share. The plan: slash prices on milk and bread, and push dairy farmers to accept much lower prices. Shareholders love the idea. Farmer groups are already in the news.',q:[
-['p. 3','Which stakeholder group are the dairy farmers?',['Suppliers','Customers','Community groups','Regulators'],'They supply FreshCo\'s inputs. The seven groups: shareholders, lenders, customers, suppliers, employees, regulators, community groups.'],
-['p. 5','From society\'s viewpoint (Fig 1.4), what\'s the main risk?',['Producers can\'t stay viable','Prices rise for shoppers','Less choice of brands','Higher staff turnover'],'Fig 1.4: massive discounting to gain share gives consumers a small saving, at the expense of producers who can\'t remain viable.'],
-['p. 4','When would the plan be "truly valuable"?',['Economic value for FreshCo AND sustainable value for society','Whenever profit rises','When shareholders approve it','When market share passes 50%'],'The p. 4 test: value must be economic for the organisation and sustainable for society.'],
-['p. 5','What should the management accountant bring to the decision?',['Forward-looking external information','Last year\'s job costing','The audited financial statements','A tax reconciliation'],'SMA is forward-looking and external: trends in costs, prices, market share, competitors and suppliers.']]},
-{t:'SkyHop\'s empty seats',s:'SkyHop runs a regional airline. Its new strategy was to add routes, but half the seats on new routes fly empty and January revenue came in 20% under budget. Head office blames the routes. Station managers say they never saw the plan.',q:[
-['p. 10','Why do empty seats hurt a service business so much?',['Unused capacity is lost forever','Seats lose value over time','Services are easy to store','Tickets are tangible'],'Services are intangible, can\'t be stored, are unique each time, and unused capacity is lost forever.'],
-['p. 7','Station managers never saw the plan. Where did the strategy most likely fail?',['Implementation','Analysis','Planning and choice','Evaluation'],'Strategy usually fails at implementation: a poor link between the strategic and operational levels.'],
-['p. 7','Scanning SkyHop\'s internal and external environment happens at which stage?',['Strategic analysis','Strategy implementation','Strategy evaluation','Planning and choice'],'Strategic analysis scans both environments. SWOT is the well-established tool for it.'],
-['p. 9','SkyHop cuts its revenue target for Feb–March. Which control approach is that?',['Changing the target','Changing the course to the target','Improving coordination','Ignoring the variance'],'Alpha\'s three control moves: change the target, change the course to the target (e.g. price and volume), improve coordination.']]},
-{t:'Priya joins marketing',s:'Priya, a management accountant, is moved into the marketing team as a business partner. Within months she is setting the campaign strategy and also signing off the campaign\'s spending controls. Next week she presents the results to the board.',q:[
-['p. 13','What is the biggest risk in Priya\'s set-up?',['Loss of independence and objectivity','Too little marketing knowledge','Too much time with finance','Weak spreadsheet skills'],'The overseer view: deep involvement risks independence, conflicts of interest and time pressure.'],
-['p. 13','What fix does the book suggest?',['Separate control roles from strategy roles','Move Priya back to finance','Ban MAs from projects','Let marketing sign off its own controls'],'Give different accountants different roles: some focus on compliance and control, others on performance and strategy.'],
-['p. 14','Signing off spending controls makes Priya which IFAC role?',['Preserver of value','Creator of value','Enabler of value','Reporter of value'],'Preservers protect value through risk management, controls and compliance.'],
-['p. 14','Presenting persuasively to the board is which IAESB skill?',['Interpersonal and communication','Intellectual','Personal','Organisational'],'Interpersonal and communication: communicate clearly, negotiate, listen, resolve conflict.']]},
-{t:'Threadline goes global',s:'Threadline, an Australian clothing brand, moves sewing to its own new factory in Vietnam and pays a logistics firm to run its warehouses. An audit finds a supplier\'s dye plant has blocked fire exits. The board asks what to tell investors.',q:[
-['p. 29','Threadline\'s own factory in Vietnam is…',['Offshoring','Outsourcing','Franchising','A joint venture'],'Offshoring: your own activities in an overseas location. Outsourcing: another organisation does the work.'],
-['p. 29','Paying a logistics firm to run the warehouses is…',['Outsourcing','Offshoring','Vertical integration','A strategic alliance'],'Warehousing and logistics are classic outsourced activities, freeing the firm to focus where it creates most value.'],
-['p. 27','The fire exits: what does the APESB Code require of the MA?',['Act in the public interest and raise it','Leave it to the supplier','Only report the cost impact','Wait for the next audit'],'Members must act in the public interest. Ignoring serious WHS issues (Rana Plaza, Example 1.9) breaches the principles.'],
-['p. 26','Reporting factory conditions, good and bad, to investors is…',['Social reporting','Environmental reporting','Management reporting','Financial reporting'],'Social reporting covers positive and negative social impact, including conditions of work.']]},
-{t:'BrewBox\'s next move',s:'BrewBox sells coffee pods with 35% share of a market growing 2% a year. It has just launched a canned cold brew into a fast-growing market where it has a tiny share. Two supermarkets buy 70% of its pods, and the government has announced a sugar tax.',q:[
-['p. 38','In the BCG matrix, the coffee pods are a…',['Cash cow','Star','Question mark','Dog'],'High share, low growth. Use the cash to fund newer products.'],
-['p. 38','The cold brew is a…',['Question mark','Star','Cash cow','Dog'],'Low share in a high-growth market. Invest to build share or drop it.'],
-['p. 39','The two supermarkets point to which of Porter\'s forces?',['Customers (buyer power)','Suppliers','New entrants','Substitutes'],'A few buyers with a big share of sales means high buyer power. Quantify it: number of buyers and their share.'],
-['p. 41','The sugar tax goes under which PEST heading?',['Political (and legal)','Social','Economic','Technological'],'Regulation is the key issue on the political and legal side of PEST.']]}];
 
 /* ---------- learner modes and activities ---------- */
 const MODES={T:['Doer','var(--gr)','You remember what you got right or wrong. Drills and quizzes first.'],D:['Drawer','var(--bl)','You remember shape and position. Sorting and the BCG matrix first.'],W:['Writer','var(--E)','You remember what you put into words. Post-its first.'],S:['Talker','var(--pk)','You remember what you say out loud. Post-its with their memory tricks first.']};
 const ACTS=[
-{id:'boss',w:'Bosses.',d:'',m:{T:2,D:1,W:1,S:1}},
-{id:'cases',w:'Cases.',d:CASES.length+' exam-style scenarios',m:{T:3,W:1,S:1}},
-{id:'drills',w:'Drills.',d:'Alpha, Basel, payback',m:{T:3,D:1}},
-{id:'bcg',w:'BCG.',d:'Place the products',m:{D:3,T:1}},
-{id:'order',w:'Sort.',d:'Cycles and centres',m:{D:2,T:2,W:1}},
-{id:'cards',w:'Post-its.',d:'All '+CARDS.length+', every part',m:{W:3,S:3,T:1}}];
-const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
+{id:'boss',w:'Bosses.',m:{T:2,D:1,W:1,S:1}},
+{id:'cases',w:'Cases.',m:{T:3,W:1,S:1}},
+{id:'drills',w:'Drills.',m:{T:3,D:1}},
+{id:'bcg',w:'BCG.',m:{D:3,T:1}},
+{id:'order',w:'Sort.',m:{D:2,T:2,W:1}},
+{id:'cards',w:'Post-its.',m:{W:3,S:3,T:1}}];
+const actNote=id=>{const m=SMA[mod];return{boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
+const rank=p=>{const lo=p?Math.min(...Object.values(p)):0;return ACTS.filter(a=>(a.id!=='bcg'||SMA[mod].prods)&&(a.id!=='drills'||SMA[mod].drills.length)).map(a=>({...a,s:Object.entries(a.m).reduce((n,[k,w])=>n+w*(p?(p[k]-lo+.5)**2:1),0)})).sort((a,b)=>b.s-a.s)};
 
 /* ---------- your company: levels that build a tower ----------
-   Module 1 = one building. Floor i belongs to part i (Value, Strategy, Roles, Change, Tools). Each part has two levels:
+   One building per module. Floor i belongs to part i of that module. Each part has two levels:
    even level = fit out the room, odd level = add something outside. Clearing a level (4 questions) earns a pick of 3 designs.
-   Every finished Daily 5 hires one person. Saved under mg.co: {name, m1:{pick:[..10], hue:[..10] wallpaper or colour, null = the design's own}, pk: level waiting for a pick, hires, hd: day of last hire}. */
-// quick questions: [card it tests, page, question, [right, wrong, wrong], why]. A miss sends that card back to the Daily 5.
-const QUICK=[[
-[2,'p. 4','When is something “truly valuable”?',['It gives economic value and sustainable value to society','It makes the most profit this year','It costs the least to make'],'Both halves have to be true.'],
-[2,'p. 4','A product sells well but harms the community. Is it truly valuable?',['No, society has to gain too','Yes, it makes money','Yes, if customers like it'],'Economic value alone doesn\'t pass the p. 4 test.'],
-[1,'p. 3','Stakeholders are SLC SERC. What is the L?',['Lenders','Lawyers','Leaders'],'Shareholders, Lenders, Customers, Suppliers, Employees, Regulators, Community groups.'],
-[1,'p. 3','Your bank lends you money. Which stakeholder is it?',['Lender','Shareholder','Regulator'],'Shareholders own part of the business. Lenders are owed money.'],
-[1,'p. 3','Which of these is one of the 7 stakeholders?',['Community groups','Competitors','Journalists'],'It is the last C in SLC SERC.'],
-[0,'p. 1','What is SMA trying to create?',['Sustainable value','Higher sales','Lower tax'],'That is the first half of the definition.'],
-[0,'p. 1','Which information does SMA bring together?',['Financial and non-financial, internal and external','Financial and internal only','Only what the auditors ask for'],'All four kinds, so resources go to the right place.'],
-[0,'p. 5','What does SMA look at that typical cost accounting doesn\'t?',['Competitors, prices and market share','Unit costs','Last month\'s wages'],'Typical cost accounting focuses on internal information. SMA evaluates external information too.']],
-[
-[3,'p. 6','In strategic management, what comes after analysis?',['Planning and choice','Implementation','Evaluation'],'Analysis, planning and choice, implementation, evaluation.'],
-[3,'p. 7','Measuring performance and giving feedback belongs to which stage?',['Evaluation','Analysis','Implementation'],'Evaluation is the last stage, and it feeds back into analysis.'],
-[4,'p. 7','Where does strategy often fail?',['At implementation','At analysis','At evaluation'],'The strategic and operational levels are often poorly linked.'],
-[22,'p. 8','Which of these is strategic, not operational?',['Managing critical success factors','Routine day-to-day work','Work with no ambiguity'],'Strategic work is long-term, non-routine and sometimes very ambiguous.'],
-[5,'p. 9','Alpha lowers its sales estimates for February and March. Which control move is that?',['Changing the target','Changing the course to the target','Improving coordination'],'A lower price and more advertising would be changing the course.'],
-[6,'p. 10','A hotel room sits empty tonight. Why does that hurt a service business?',['The unused capacity is lost forever','It can be stored for tomorrow','Every stay is identical'],'Services can\'t be stored, so an empty night never comes back.'],
-[7,'p. 10','Getting the most output from each input is which of the 3Es?',['Efficiency','Economy','Effectiveness'],'Economy is the lowest cost for a given quality. Effectiveness is meeting objectives.'],
-[7,'p. 10','A council buys the same quality of paper at the lowest price. Which of the 3Es?',['Economy','Efficiency','Effectiveness'],'Economy: lowest cost for a given quality.']],
-[
-[9,'p. 14','You develop the plans that set the organisation\'s direction. Which IFAC role is that?',['Creator of value','Enabler of value','Preserver of value'],'Creators develop plans and strategies.'],
-[9,'p. 14','You support managers as they make decisions and carry them out. Which IFAC role?',['Enabler of value','Reporter of value','Creator of value'],'Enablers support decision-making and implementation.'],
-[9,'p. 14','Which role protects value through risk management and controls?',['Preserver of value','Enabler of value','Reporter of value'],'Preservers look after risk, controls and compliance.'],
-[8,'p. 13','An accountant starts helping to set strategy. What is the first risk?',['Loss of independence','Higher audit fees','A slower month-end'],'Being closely involved makes it harder to stay objective.'],
-[8,'p. 13','One accountant chases new projects and also checks their controls. What does the book suggest?',['Give the two roles to different accountants','Drop the controls','Stop taking on projects'],'Some focus on compliance and control, others on performance and strategy.'],
-[23,'p. 12','Budgets move over to what on the SMA side of Table 1.2?',['Life cycle analysis','Job costing','Variance analysis'],'It includes social and environmental costs and benefits.'],
-[23,'p. 12','Besides internal operations, who does SMA collect information on?',['Competitors, customers and suppliers','Only the auditors','Only its own staff'],'The outside view helps the organisation respond to change faster.'],
-[null,'p. 14','Negotiating and active listening are which kind of IAESB skill?',['Interpersonal and communication','Intellectual','Organisational'],'The four kinds: intellectual, interpersonal and communication, personal, organisational.']],
-[
-[10,'p. 18','Which of these is one of the four causes of change in Fig 1.6?',['Sustainability','Bad weather','Share splits'],'Global economy, technology, sustainability, internal structures.'],
-[12,'p. 27','Which duty sits over the five APESB principles?',['Act in the public interest','Maximise profit','Follow your manager'],'Then integrity, objectivity, competence and due care, confidentiality, professional behaviour.'],
-[13,'p. 28','You answer for costs, revenue and how well assets are invested. What do you run?',['An investment centre','A profit centre','A cost centre'],'Investment centres have the most autonomy.'],
-[13,'p. 28','You answer for both costs and revenue, but not investments. What do you run?',['A profit centre','A revenue centre','An investment centre'],'Cost, revenue, profit, investment: each adds one more thing to manage.'],
-[14,'p. 29','You pay a company down the road to run your payroll. What is that?',['Outsourcing','Offshoring','Franchising'],'Another organisation does the work. Offshoring uses your own subsidiary overseas.'],
-[15,'p. 31','Interest rates and commodity prices go under which heading in a management report?',['Leading indicators','Projects','Non-financial performance'],'Projects, Leading indicators, Competitors, Industry, Non-financial.'],
-[24,'p. 26','Which reporting combines environmental, social and economic performance?',['Sustainability reporting','Social reporting','Environmental reporting'],'Sustainability is the other two plus economic.'],
-[25,'p. 27','What does EMA record that a standard accounting system usually doesn\'t?',['Physical flows such as water, energy and waste','Sales invoices','Bank payments'],'Volumes and weights as well as dollars.']],
-[
-[18,'p. 37','Which product life cycle stage can bring the highest profits?',['Growth','Introduction','Decline'],'In maturity, cash flow rises but profits start to fall.'],
-[19,'p. 38','A product has a high share of a slow-growing market. Which BCG box?',['Cash cow','Star','Question mark'],'It brings in cash and needs little new investment.'],
-[17,'p. 33','A café chain buys the farm that grows its coffee. What is that?',['Backward integration','Forward integration','Outsourcing'],'Buying a supplier is backward, or upstream.'],
-[20,'p. 39','Which of these is one of Porter\'s five forces?',['Substitutes','Interest rates','Staff morale'],'New entrants, substitutes, customers, suppliers, existing rivals.'],
-[21,'p. 41','Which phase of the business cycle follows a boom?',['Recession','Recovery','Depression'],'Boom, recession, depression, recovery.']]];
+   Every finished Daily 5 hires one person. Saved under mg.co: {name, m1, m2..: {pick:[..10], hue:[..10] wallpaper or colour, null = the design's own, pk: level waiting for a pick}, hires, hd: day of last hire}.
+   In here c.b is the building of the module being studied. */
 const CO=(()=>{
 const R=(x,y,w,h,f,r=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`,C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`,P=(d,f)=>`<path d="${d}" fill="${f}"/>`,L=(d,c,w=3)=>`<path d="${d}" fill="none" stroke="${c.replace('fill-','stroke-')}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`,at=(x,y,s,k=1)=>`<g transform="translate(${x} ${y}) scale(${k})">${s}</g>`;
 const op=(f,o)=>`${f}" fill-opacity="${o}`,el=(x,y,a,b,f)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}"/>`;
@@ -532,19 +384,21 @@ const OUT=[
   `<g class="cfloat">${L('M304 92C330 88 322 66 341 58','#fffaf0',1.500)+P('M341 60l-20-29 29-22 21 33Z','var(--t,#3d7fd6)')+P('M350 9l21 33-30 18Z',op('#fff',.4))+L('M350 9l-9 51M321 31l50 11',op('#fff',.7),1.200)+[[329,74],[321,84],[312,91]].map(([x,y],i)=>P(`M${x} ${y}l-8-5v10ZM${x} ${y}l8-5v10Z`,['#ff5a3c','#ffd84d','#ff8dbb'][i])).join('')}</g>`]];
 const OBOX=['8 340 86 66','14 262 74 66','304 200 88 74','8 132 80 76','286 0 104 92'];
 const TN=['Coral','Yellow','Green','Blue','Violet','Pink','Ink','Cream'];
-const LV=[['your first desk','Set up your first desk',['Garage','Kitchen table','Standing desk']],['an office pet','Adopt an office pet',['Cat','Dog','Tortoise']],
+const LEV=[['your first desk','Set up your first desk',['Garage','Kitchen table','Standing desk']],['an office pet','Adopt an office pet',['Cat','Dog','Tortoise']],
 ['a team room','Fit out the team room',['Beanbags','Long table','Hammocks']],['a sign','Hang a sign',['Neon','Coffee cup','Star']],
 ['a canteen','Open the canteen',['Noodle bar','Coffee bar','Pizza oven']],['a balcony','Add a balcony',['Flowers','Barbecue','Swing seat']],
 ['a break floor','Add a break floor',['Ping-pong','Arcade','Library slide']],['the side wall','Dress the side wall',['Banner','Lanterns','Ivy']],
 ['the roof','Finish the roof',['Garden','Pool','Observatory']],['the sky','Put something in the sky',['Airship','Balloon','Kite']]];
+// each module's building stacks the four kinds of floor in its own order, with its own wallpapers, so no two start out the same
+const kindOf=f=>f===4?4:(f+mod-1)%4,wallOf=(f,v)=>(ROOM[kindOf(f)][v][0]+(mod-1)*3)%8,lev=i=>LEV[i%2||i===8?i:2*kindOf(i/2)];
 const HIRES=[['Mei','Head of Snacks'],['Tomas','Chief Spreadsheet Officer'],['Aroha','Variance Detective'],['Kofi','Director of Good Chairs'],['Yuki','Stakeholder Whisperer'],['Priyanka','Budget Gardener'],['Lachlan','Head of Plan B'],['Zainab','Value Chain Mechanic'],['Wen','Cash Cow Keeper'],['Marta','Risk Radar'],['Hugo','Minister of Whiteboards'],['Siti','Five Forces Bouncer'],['Noor','Life Cycle Coach'],['Jun','Question Mark Handler'],['Bea','Professor of Pivot Tables'],['Malik','Sustainability Scout'],['Ling','Coffee Forecaster'],['Oskar','Strategy Lead'],['Dewi','Ethics Compass'],['Finn','Chief Fun Officer']];
 const COL=['#3d7fd6','#ff8dbb','#ffd84d','#8f6bdc','#fffaf0','#ff5a3c','#3d9455'];
 // before the first save, days already in the Daily 5 streak count as hires
-const get=()=>{const c=store.get('co',{});return{name:'',hires:streak(),hd:store.get('dstreak',{last:-9}).last,pk:null,...c,m1:{pick:[],...c.m1}}},put=c=>store.set('co',c);
+const get=()=>{const{pk,...c}=store.get('co',{});if(pk!=null)c.m1={...c.m1,pk};return{name:'',hires:streak(),hd:store.get('dstreak',{last:-9}).last,...c,b:{pick:[],pk:null,...c['m'+mod]}}},put=({b,...c})=>store.set('co',{...c,['m'+mod]:b});
 const esc=t=>String(t).replace(/[&<>"']/g,m=>'&#'+m.charCodeAt(0)+';');
-const cleared=c=>c.m1.pick.length,Y=f=>334-f*66;
+const cleared=c=>c.b.pick.length,Y=f=>334-f*66;
 // h is the wallpaper or colour picked for the piece; null keeps the design's own
-const room=(f,v,h)=>{const[w,c,x]=ROOM[f][v];if(w==='roof')return x;const W=WALLS[h??w];return R(0,0,220,66,W[1])+R(0,0,220,54,`url(#${W[2]})`)+R(0,0,220,3,op('#000',.08))+R(0,54,220,12,c)+L('M0 58.500h220M30 54v4.500M90 54v4.500M150 54v4.500M205 54v4.500M60 58.500V66M120 58.500V66M180 58.500V66',op('#3b1d08',.2),.8)+R(0,52.500,220,2,'#fffaf0')+x};
+const room=(f,v,h)=>{const[w,c,x]=ROOM[kindOf(f)][v];if(w==='roof')return x;const W=WALLS[h??wallOf(f,v)];return R(0,0,220,66,W[1])+R(0,0,220,54,`url(#${W[2]})`)+R(0,0,220,3,op('#000',.08))+R(0,54,220,12,c)+L('M0 58.500h220M30 54v4.500M90 54v4.500M150 54v4.500M205 54v4.500M60 58.500V66M120 58.500V66M180 58.500V66',op('#3b1d08',.2),.8)+R(0,52.500,220,2,'#fffaf0')+x};
 const tint=(h,x)=>h==null?x:`<g style="--t:${TINTS[h]}">${x}</g>`;
 const piece=(i,v,h)=>i%2?tint(h,OUT[i>>1][v]):i===8?tint(h,room(4,v)):room(i>>1,v,h);
 // the sky follows the clock on the phone
@@ -552,7 +406,7 @@ const tod=()=>{const h=new Date().getHours();return h<5||h>=20?'night':h<8?'dawn
 const LOOK={dawn:['#f3b9bd','#e39fae','#c79fb4','#a98aa3','#ffd9b8'],day:['#b9dcf2','#9ccbe8','#c9bfdc','#a99cc4','#d4efff'],dusk:['#c9709c','#a0559a','#8a6aa8','#6b4f8e','#ffc59a'],night:['#3a3478','#2b2760','#4a4384','#36306a','#2b2a63']};
 // where hire j stands: spread over the built floors, or on the pavement before there are any
 function spot(j,fl){const xs=[24,182,150,96,44];if(!fl)return[120+j%8*24,426];const f=j%(fl+1);if(f===fl)return[[330,20,354,376][Math.floor(j/(fl+1))%4],408];return[85+xs[(Math.floor(j/(fl+1))+f)%5],Y(f)+62]}
-function scene(c,o={}){const p=c.m1.pick,hue=c.m1.hue||[],has=i=>p[i]!=null,g=(i,x)=>`<g${o.pop===i?` class="${o.how||'cpop'}"`:''}>${x}</g>`,fl=o.fl??[0,2,4,6].filter(has).length,t=tod(),K=LOOK[t],lit=t==='night'||t==='dusk';
+function scene(c,o={}){const p=c.b.pick,hue=c.b.hue||[],has=i=>p[i]!=null,g=(i,x)=>`<g${o.pop===i?` class="${o.how||'cpop'}"`:''}>${x}</g>`,fl=o.fl??[0,2,4,6].filter(has).length,t=tod(),K=LOOK[t],lit=t==='night'||t==='dusk';
  document.documentElement.style.setProperty('--gl',K[4]);
  let s=R(-600,-600,1600,1100,`url(#sk-${t})`);
  if(t==='night')s+=[[30,40],[74,96],[120,24],[176,60],[232,20],[262,88],[20,150],[366,120],[148,120],[-40,60],[430,70]].map(([x,y],i)=>`<circle class="cstar" cx="${x}" cy="${y}" r="${i%3?1.300:2}" fill="#fff" style="animation-delay:-${i*.4}s"/>`).join('')+C(284,50,20,'#fff3cf')+C(277,45,17,op('#35307a',.35));
@@ -585,26 +439,26 @@ function glide(from,to,ms=900,wait=0){const e=El().querySelector('.cs1'),set=b=>
 const svg=(c,o,cls,box='0 0 390 462',lab='Your company')=>`<svg class="${cls}" viewBox="${box}" role="img" aria-label="${lab}">${scene(c,o)}</svg>`;
 let lv=null,run=null,trial=null,hueT=null,shown=null,mode='';
 const El=()=>$('#company');
-function start(){run=null;mode='';const c=get();put(c);c.pk!=null?pick():view()}
-function view(pop){$('#ctx').innerHTML=CO.label();const c=get(),n=cleared(c),l=LV[n],el=El(),h=Math.min(c.hires,HIRES.length);
- const intro=c.name?esc(c.name):'Your company';
+function start(){run=null;mode='';const c=get();put(c);c.b.pk!=null?pick():view()}
+function view(pop){$('#ctx').innerHTML=CO.label();const c=get(),n=cleared(c),l=n<10?lev(n):null,el=El(),h=Math.min(c.hires,HIRES.length);
+ const nextMod=SMA[mod+1]&&!l?mod+1:0,intro=c.name?esc(c.name):'Your company';
  el.innerHTML=`<div class="scr csc">${svg(c,{ghost:l&&!mode?n:null,party:pop},'cs1')}<div class="pan">${wave(1,'#111')}${
  mode==='name'?`<h2>Name your company</h2><form id="cf"><input class="fld" id="cn1" maxlength="18" value="${esc(c.name)}" placeholder="Up to 18 letters" aria-label="Company name" autocomplete="off"><button class="go">Save name <span>✓</span></button></form><button class="hm" id="cb">Cancel</button>`
- :mode==='redo'?`<h2>Redesign something</h2><p>Answer 4 questions, then choose again.</p><div class="cch">${LV.slice(0,n).map((x,i)=>`<button data-l="${i}">${x[0].replace(/^(a|an|the|your first) /,'').replace(/^./,m=>m.toUpperCase())}</button>`).join('')}</div><button class="hm" id="cb">Cancel</button>`
- :`<h2>${l?`Level ${n+1}: ${l[0]}`:`${intro} is built.`}</h2><p id="cp" aria-live="polite">${l?`${PARTS[n>>1].w.slice(0,-1)}, ${PARTS[n>>1].pp}. Answer 4 questions, then choose the design.`:(c.hires<HIRES.length?'Every Daily 5 still hires someone new. ':'')+'You can redesign any part.'}</p><button class="go" id="cg">${l?'Play level '+(n+1):'Redesign something'} <span>→</span></button><div class="ctw"><button id="cnm">${c.name?'Rename':'Name it'}</button>${l&&n?'<button id="crd">Redesign</button>':''}<a href="#home">Back to home</a></div>`}</div></div>`;
+ :mode==='redo'?`<h2>Redesign something</h2><p>Answer 4 questions, then choose again.</p><div class="cch">${LEV.slice(0,n).map((x,i)=>`<button data-l="${i}">${lev(i)[0].replace(/^(a|an|the|your first) /,'').replace(/^./,m=>m.toUpperCase())}</button>`).join('')}</div><button class="hm" id="cb">Cancel</button>`
+ :`<h2>${l?`Level ${n+1}: ${l[0]}`:`${mod>1||nextMod?`Building ${mod}`:intro} is built.`}</h2><p id="cp" aria-live="polite">${l?`${PARTS[base()+(n>>1)].w.slice(0,-1)}, ${PARTS[base()+(n>>1)].pp}. Answer 4 questions, then choose the design.`:(c.hires<HIRES.length?'Every Daily 5 still hires someone new. ':'')+(nextMod?`Module ${nextMod} has a new plot waiting.`:'You can redesign any part.')}</p><button class="go" id="cg">${l?'Play level '+(n+1):nextMod?`Start building ${nextMod}`:'Redesign something'} <span>→</span></button><div class="ctw"><button id="cnm">${c.name?'Rename':'Name it'}</button>${n&&(l||nextMod)?'<button id="crd">Redesign</button>':''}<a href="#home">Back to home</a></div>`}</div></div>`;
  if(pop!=null)glide(zoomBox(pop),FULL,1100,650);
  const on=(q,f)=>{const e=el.querySelector(q);if(e)e.onclick=f};
- on('#cg',()=>{if(l)play(n);else{mode='redo';view()}});on('#cnm',()=>{mode='name';view();$('#cn1').focus()});on('#crd',()=>{mode='redo';view()});on('#cb',()=>{mode='';view()});
+ on('#cg',()=>{if(l)play(n);else if(nextMod){setMod(nextMod);start()}else{mode='redo';view()}});on('#cnm',()=>{mode='name';view();$('#cn1').focus()});on('#crd',()=>{mode='redo';view()});on('#cb',()=>{mode='';view()});
  el.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>play(+b.dataset.l));
  if($('#cf'))$('#cf').onsubmit=e=>{e.preventDefault();const k=get();k.name=$('#cn1').value.trim().slice(0,18);put(k);mode='';view()};
  if(!mode)el.querySelectorAll('[data-h]').forEach(g=>g.onclick=()=>{const[a,b]=HIRES[+g.dataset.h];$('#cp').textContent=a+', '+b+'. Joined after a Daily 5.'});
  if(h&&l&&!mode&&!store.get('coTap',0)){$('#cp').insertAdjacentText('beforeend',' Tap a person to see who they are.');store.set('coTap',1)}}
 // 4 questions from the part: ones you missed or haven't seen come first, then the ones you saw longest ago
-function play(i){lv=i;mode='';const part=i>>1,seen=store.get('coq',{}),ids=[...QUICK[part].map((q,j)=>`q${part}-${j}`),...CASES.map((q,j)=>'s'+j).filter(id=>partOfId(id)===part)];
+function play(i){lv=i;mode='';const part=base()+(i>>1),seen=store.get('coq',{}),ids=[...QUICK[part].map((q,j)=>`q${part}-${j}`),...IDS[mod].filter(id=>id[0]==='s'&&partOfId(id)===part)];
  const w=id=>seen[id]?(seen[id].ok?1e6+seen[id].d:0):1;
  const todo=ids.map(id=>[id,w(id)+Math.random()*.5]).sort((a,b)=>a[1]-b[1]).slice(0,4).map(x=>x[0]);
  run={todo,done:0,again:new Set()};ask()}
-function ask(){const part=lv>>1,P0=PARTS[part],id=run.todo[0],qk=id[0]==='q',[pg,sit,q,opts,why]=qk?(([,g,b,o,y])=>[g,'',b,o,y])(QUICK[part][+id.split('-')[1]]):CASES[+id.slice(1)],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5),el=El();let fin=false;
+function ask(){const part=base()+(lv>>1),P0=PARTS[part],id=run.todo[0],qk=id[0]==='q',[pg,sit,q,opts,why]=qk?(([,g,b,o,y])=>[g,'',b,o,y])(QUICK[part][+id.split('-')[1]]):ITEM[id],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5),el=El();let fin=false;
  el.innerHTML=scr(P0.bg,P0.deep,`<div class="hd" style="color:${P0.fg}"><span>Level ${lv+1} · ${P0.w.slice(0,-1)}</span><span>${run.done+1} / 4</span></div><div class="prog">${[0,1,2,3].map(d=>`<i class="${d<run.done?'on':''}" style="${P0.k==='C'?'background:'+(d<run.done?'var(--Ci)':'rgba(128,128,128,.4)'):''}"></i>`).join('')}</div>
  ${sit?`<p class="cs" style="color:${P0.fg};padding:18px 18px 0;margin:0;font-size:17px;line-height:1.35">${sit}</p>`:''}<p class="${sit?'ask':'q'}" style="color:${P0.fg};${sit?'':'font-size:clamp(27px,8vw,36px)'}">${q}</p><div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
  <div class="pan">${wave(run.done,'#111')}<p id="cw2" aria-live="polite">Pick one.</p><button class="hm" id="cq"><span aria-hidden="true">←</span> Back to your company</button></div>`);
@@ -612,38 +466,38 @@ function ask(){const part=lv>>1,P0=PARTS[part],id=run.todo[0],qk=id[0]==='q',[pg
  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const ok=b.dataset.j==='0',first=!run.again.has(id);
   b.classList.add(ok?'right':'wrong');if(!ok)el.querySelector('.opt[data-j="0"]').classList.add('right');
   if(first){const s=store.get('coq',{});s[id]={ok,d:today()};store.set('coq',s);
-   if(!qk)rate(id,ok?2:0);else if(!ok){const card=QUICK[part][+id.split('-')[1]][0];if(card!=null)rate('c'+card,0)}}
+   if(!qk)rate(id,ok?2:0);else if(!ok){const card=QUICK[part][+id.split('-')[1]][0];if(card!=null)rate('c'+((mod-1)*1000+card),0)}}
   run.todo.shift();if(ok)run.done++;else{run.again.add(id);run.todo.push(id)}
-  const end=!run.todo.length;if(end){const c=get();c.pk=lv;put(c)}
+  const end=!run.todo.length;if(end){const c=get();c.b.pk=lv;put(c)}
   el.querySelector('#cw2').innerHTML=`<b>${ok?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>${ok?'':' You\'ll get it again before the level ends.'}`;
   el.querySelector('#cq').hidden=end;
-  el.querySelector('#cw2').insertAdjacentHTML('afterend',`<button class="go" id="cx" ${end?'style="background:var(--E)"':''}>${end?LV[lv][1]:'Next'} <span>→</span></button>`);
+  el.querySelector('#cw2').insertAdjacentHTML('afterend',`<button class="go" id="cx" ${end?'style="background:var(--E)"':''}>${end?lev(lv)[1]:'Next'} <span>→</span></button>`);
   el.querySelector('#cx').onclick=()=>{if(end){shown=null;pick()}else ask()};el.querySelector('.pan').scrollIntoView({block:'end'})})}
-function pick(how){const c=get(),i=c.pk,l=LV[i],el=El(),room0=!(i%2)&&i<8,fresh=shown!==i;
- if(fresh){shown=i;trial=c.m1.pick[i]??0;hueT=c.m1.hue?.[i]??null;how=i%2?'cpop':'cdrop'}
- const t={...c,name:'',m1:{pick:[...c.m1.pick],hue:[...c.m1.hue||[]]}};t.m1.pick[i]=trial;t.m1.hue[i]=hueT;
- const sel=room0?hueT??ROOM[i>>1][trial][0]:hueT,sw=room0?WALLS:TINTS;
- el.innerHTML=`<div class="scr csc">${svg(t,{pop:how?i:null,how,fl:[0,2,4,6].filter(f=>c.m1.pick[f]!=null).length},'cs1',zoomBox(i).join(' '))}<div class="pan">${wave(2,'#111')}<div class="chd"><h2>${l[1]}</h2><button id="cr">Surprise me</button></div><div class="cpk">${l[2].map((n,v)=>`<button data-v="${v}" aria-pressed="${v===trial}"><svg viewBox="${i%2?OBOX[i>>1]:i===8?'42 -34 136 100':'28 -2 164 68'}" preserveAspectRatio="xMidYMid ${i%2||i===8?'meet':'slice'}" aria-hidden="true">${piece(i,v,hueT)}</svg>${n}</button>`).join('')}</div>
+function pick(how){const c=get(),i=c.b.pk,l=lev(i),el=El(),room0=!(i%2)&&i<8,fresh=shown!==i;
+ if(fresh){shown=i;trial=c.b.pick[i]??0;hueT=c.b.hue?.[i]??null;how=i%2?'cpop':'cdrop'}
+ const t={...c,name:'',b:{...c.b,pick:[...c.b.pick],hue:[...c.b.hue||[]]}};t.b.pick[i]=trial;t.b.hue[i]=hueT;
+ const sel=room0?hueT??wallOf(i>>1,trial):hueT,sw=room0?WALLS:TINTS;
+ el.innerHTML=`<div class="scr csc">${svg(t,{pop:how?i:null,how,fl:[0,2,4,6].filter(f=>c.b.pick[f]!=null).length},'cs1',zoomBox(i).join(' '))}<div class="pan">${wave(2,'#111')}<div class="chd"><h2>${l[1]}</h2><button id="cr">Surprise me</button></div><div class="cpk">${l[2].map((n,v)=>`<button data-v="${v}" aria-pressed="${v===trial}"><svg viewBox="${i%2?OBOX[i>>1]:i===8?'42 -34 136 100':'28 -2 164 68'}" preserveAspectRatio="xMidYMid ${i%2||i===8?'meet':'slice'}" aria-hidden="true">${piece(i,v,hueT)}</svg>${n}</button>`).join('')}</div>
  <div class="csw" role="group" aria-label="${room0?'Wallpaper':'Colour'}">${sw.map((w,h)=>`<button data-c="${h}" aria-pressed="${h===sel}" aria-label="${room0?w[0]:TN[h]}"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="${PEB[h%2]}" fill="${room0?w[1]:w}"/>${room0?`<path d="${PEB[h%2]}" fill="url(#${w[2]})"/>`:''}</svg></button>`).join('')}</div><button class="go" id="ck">Keep this one <span>✓</span></button></div></div>`;
  if(fresh)glide(FULL,zoomBox(i),700);
  el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{const v=+b.dataset.v;if(v===trial)return;trial=v;pick('cpop')});
  el.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{hueT=+b.dataset.c;pick()});
  el.querySelector('#cr').onclick=()=>{trial=(trial+1+Math.floor(Math.random()*2))%3;hueT=Math.floor(Math.random()*8);pick('cpop')};
- el.querySelector('#ck').onclick=()=>{const k=get();k.m1.pick[i]=trial;k.m1.hue=k.m1.hue||[];k.m1.hue[i]=hueT;k.pk=null;put(k);shown=null;view(i)}}
+ el.querySelector('#ck').onclick=()=>{const k=get();k.b.pick[i]=trial;k.b.hue=k.b.hue||[];k.b.hue[i]=hueT;k.b.pk=null;put(k);shown=null;view(i)}}
 // called once when a Daily 5 is finished
 function hire(){const c=get();if(c.hd!==today()){c.hires++;c.hd=today()}put(c)}
 function hiredToday(){const c=get(),j=c.hires-1;return c.hd===today()&&HIRES[j]?`<div class="chi"><svg viewBox="-16 -42 32 44" width="48" height="66" aria-hidden="true">${man(0,0,COL[j%7],1,j)}</svg><p><b>${HIRES[j][0]} joined your company.</b><br>${HIRES[j][1]}</p></div>`:''}
 function card(){const c=get(),n=cleared(c),top=Math.max(0,Y(Math.max(1,Math.min(4,n+1>>1)))-(n>=9?70:40));
- return `${svg(c,{mini:true,ghost:n<10?n:null},'cmini',`0 ${top} 390 ${442-top}`,'Your company so far')}<span class="ccap"><span>${c.name?esc(c.name):'Your company'}</span><small>${c.pk!=null?'A design is waiting':n<10?`Level ${n+1} of 10: ${LV[n][0]}`:'Built. Redesign it'} →</small></span>`}
-return{start,card,hire,hiredToday,label:()=>{const c=get();return`<b>Company.</b> ${cleared(c)} / 10`}}})();
+ return `${svg(c,{mini:true,ghost:n<10?n:null},'cmini',`0 ${top} 390 ${442-top}`,'Your company so far')}<span class="ccap"><span>${c.name?esc(c.name):'Your company'}</span><small>${c.b.pk!=null?'A design is waiting':n<10?`Module ${mod}, level ${n+1} of 10: ${lev(n)[0]}`:`Building ${mod} is done`} →</small></span>`}
+return{start,card,hire,hiredToday,label:()=>{const c=get();return`<b>Company.</b> M${mod} ${cleared(c)} / 10`}}})();
 
 /* ---------- routing ---------- */
 const VIEWS=['home','check','cards','cases','daily','boss','order','bcg','drills','index','remind','company'];
 let cardPart=null;
-const CTX={home:()=>`<b>SMA</b> ${heldIn(null)[0]} / ${CARDS.length}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>'<b>Index</b> 40 topics',remind:()=>'<b>Nudge.</b> daily',company:()=>CO.label()};
+const CTX={home:()=>`<b>SMA ${mod}</b> ${heldIn(null).join(' / ')}`,daily:()=>'<b>Daily 5.</b> mixed',boss:()=>`<b>Boss.</b> ${PARTS[bp].w}`,check:()=>'<b>Me</b> learner check',cards:()=>cardPart==null?'<b>Post-its</b> all':`<b>${PARTS[cardPart].w}</b> ${PARTS[cardPart].pp}`,order:()=>'<b>Sort.</b>',bcg:()=>'<b>BCG.</b> p. 38',drills:()=>'<b>Drills.</b>',cases:()=>'<b>Cases.</b> apply it',index:()=>`<b>Index</b> ${IX.length} topics`,remind:()=>'<b>Nudge.</b> daily',company:()=>CO.label()};
 function route(){let h=location.hash.slice(1);cardPart=null;
-  const m=h.match(/^part-([a-e])$/);if(m){cardPart='abcde'.indexOf(m[1]);h='cards'}
-  const bm=h.match(/^boss(?:-([a-e]))?$/);if(bm){const all=store.get('boss',{});bp=bm[1]?'abcde'.indexOf(bm[1]):Math.max(0,BOSSES.findIndex((x,i)=>!((all[PARTS[i].k]||0)>=x.q.length-1)));h='boss'}
+  const at=x=>PARTS.findIndex(P=>P.id===x),m=h.match(/^part-(\d?[a-e])$/);if(m&&at(m[1])>=0){cardPart=at(m[1]);setMod(PARTS[cardPart].m);h='cards'}
+  const bm=h.match(/^boss(?:-(\d?[a-e]))?$/);if(bm){const g=bm[1]?at(bm[1]):-1;bp=g>=0?g:Math.max(base(),nextBoss());setMod(PARTS[bp].m);h='boss'}
   const v=VIEWS.includes(h)?h:'home';
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
   document.documentElement.classList.toggle('lock',!['home','index'].includes(v));
@@ -705,17 +559,19 @@ function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushMan
   if(tog)tog.onclick=async()=>{tog.disabled=true;msg(on?'Turning off…':'Turning on…');try{await(on?remOff():remOn());remStart()}catch(e){tog.disabled=false;msg(e.message||'Something went wrong. Try again.')}};}
 
 /* ---------- home ---------- */
-function home(){$('#cco').innerHTML=CO.card();const p=store.get('profile',null),bossB=store.get('boss',{});
-  $('#bands').innerHTML=PARTS.map((P,i)=>{const[done,n]=heldIn(i),left=1-done/n,clr=(bossB[P.k]||0)>=BOSSES[i].q.length-1;
-    return `<a class="band" href="#part-${P.k.toLowerCase()}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${clr?'<span class="clr">Cleared</span>':''}${P.k} · ${done}/${n}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
-  const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null,cleared=BOSSES.filter((x,i)=>(bossB[PARTS[i].k]||0)>=x.q.length-1).length;
+function home(){$('#cco').innerHTML=CO.card();const p=store.get('profile',null),M=SMA[mod];
+  $('#modT').textContent=`Module ${mod}, in five parts.`;$('#mods').innerHTML=MODS.map(n=>`<button data-n="${n}" aria-pressed="${n===mod}" aria-label="Module ${n}: ${SMA[n].name}">${n}</button>`).join('');$('#modN').textContent=M.name;
+  $('#mods').querySelectorAll('button').forEach(b=>b.onclick=()=>{setMod(+b.dataset.n);home();$('#ctx').innerHTML=CTX.home()});
+  $('#bands').innerHTML=PARTS.slice(base(),base()+5).map((P,i)=>{const[done,n]=heldIn(base()+i),left=1-done/n,clr=isCleared(base()+i);
+    return `<a class="band" href="#part-${P.id}" style="background:${P.bg};color:${P.fg}">${wave(i,P.bg)}<span class="w">${P.w}</span><span class="m">${clr?'<span class="clr">Cleared</span>':''}${P.k} · ${done}/${n}${peb(left?Math.round(16+left*48):14,P.k==='C'?'var(--Ci)':'#111',i)}</span></a>`}).join('');
+  const r=rank(p),top=p?Object.keys(MODES).sort((a,b)=>p[b]-p[a])[0]:null;
   $('#setNote').textContent=p?'ordered for a '+MODES[top][0]:'default order';
-  $('#acts').innerHTML=r.map((a,i)=>`<a class="row${i===0&&p?' top':''}" href="#${a.id}"><span class="w">${a.w}</span><small>${a.id==='boss'?cleared+' of 5 parts cleared':a.d}</small></a>`).join('');
+  $('#acts').innerHTML=r.map((a,i)=>`<a class="row${i===0&&p?' top':''}" href="#${a.id}"><span class="w">${a.w}</span><small>${actNote(a.id)}</small></a>`).join('');
   $('#chkT').textContent=p?'You\'re a '+MODES[top][0]+'. Retake the check':'How do you learn best? 3 min';
   const d5=store.get('d5',null),did=d5&&d5.day===today()&&d5.done,n=streak();
   $('#d5').classList.toggle('done',!!did);$('#d5T').textContent=did?'Daily 5 done today. '+n+' day'+(n===1?'':'s')+' in a row':'Daily 5 · 3 min'+(n?' · keep your '+n+'-day streak':'');
   $('#remT').textContent='Daily study nudge · '+(nudgeOn()?'on':'off');
-  $('#sStreak').textContent=n;const b=store.get('best',null);$('#sBest').textContent=b==null?'–':b+'/'+DRILLS.length;}
+  $('#sStreak').textContent=n;const b=store.get(bestKey(),null);$('#sBest').textContent=b==null?'–':b+'/'+M.drills.length;}
 
 /* ---------- learner check ---------- */
 const PREF=[
@@ -777,34 +633,35 @@ function chkResult(p){const ks=Object.keys(MODES).sort((a,b)=>p[b]-p[a]),max=Mat
 /* ---------- cards ---------- */
 let q=[],cur,filt={y:1,p:1,g:1},flipped=false;
 function cardStart(){const m=mem();
- q=CARDS.map((c,i)=>i).filter(i=>filt[CARDS[i][0]]&&(cardPart==null||partOf(CARDS[i][1])===cardPart)).sort((a,b)=>held('c'+a,m)-held('c'+b,m)||Math.random()-.5);
+ q=IDS[mod].filter(id=>id[0]==='c'&&filt[ITEM[id][0]]&&(cardPart==null||partOfId(id)===cardPart)).sort((a,b)=>held(a,m)-held(b,m)||Math.random()-.5);
  if(!q.length){filt={y:1,p:1,g:1};return cardStart()}cardShow()}
-function cardShow(){cur=q[0];flipped=false;const c=CARDS[cur],P=PARTS[partOf(c[1])];
+function cardShow(){cur=q[0];flipped=false;const c=ITEM[cur],P=PARTS[partOfId(cur)];
  $('#cards').innerHTML=scr(P.bg,P.deep,`<div class="hd" style="color:${P.fg}"><span>${P.w} ${KIND[c[0]].slice(0,-1)}</span><span>p. ${c[1]}</span></div>
  <div class="chips">${Object.entries(KIND).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!!filt[k]}">${n}</button>`).join('')}</div>
  <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card" style="color:${P.fg}"><p class="face" id="face">${c[2]}</p><p class="tip" id="tip">Say it out loud, then tap to flip</p></div>
- <div class="pan">${wave(partOf(c[1]),'#111')}<p style="opacity:.7" id="cw">${(()=>{const[h,n]=heldIn(cardPart);return h+' of '+n+' held'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div id="rateBox"><button class="go" id="flipB">Show answer <span>→</span></button></div>${cardPart!=null?`<a class="go" href="#boss-${P.k.toLowerCase()}" style="background:none;color:#fff;border:1px solid #333">Boss case: ${P.w.slice(0,-1)} <span>→</span></a>`:''}${HM()}</div>`);
+ <div class="pan">${wave(partOfId(cur),'#111')}<p style="opacity:.7" id="cw">${(()=>{const[h,n]=heldIn(cardPart);return h+' of '+n+' held'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div id="rateBox"><button class="go" id="flipB">Show answer <span>→</span></button></div>${cardPart!=null?`<a class="go" href="#boss-${P.id}" style="background:none;color:#fff;border:1px solid #333">Boss case: ${P.w.slice(0,-1)} <span>→</span></a>`:''}${HM()}</div>`);
  if(P.k==='C')$('#cards .chips').querySelectorAll('button').forEach(b=>{if(b.getAttribute('aria-pressed')==='false'){b.style.background='rgba(255,255,255,.15)';b.style.color='var(--Ci)'}});
- const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Say it out loud, then tap to flip';if(flipped&&$('#flipB')){$('#rateBox').innerHTML=RATE;$('#cw').textContent='How close were you?';$('#rateBox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate('c'+cur,r);const x=q.shift();if(r===0)q.splice(Math.min(3,q.length),0,x);else q.push(x);cardShow()})}};
+ const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Say it out loud, then tap to flip';if(flipped&&$('#flipB')){$('#rateBox').innerHTML=RATE;$('#cw').textContent='How close were you?';$('#rateBox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate(cur,r);const x=q.shift();if(r===0)q.splice(Math.min(3,q.length),0,x);else q.push(x);cardShow()})}};
  $('#flipB').onclick=flip;
  $('#card').onclick=flip;$('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
  $('#cards .chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{filt[b.dataset.k]=filt[b.dataset.k]?0:1;if(!Object.values(filt).some(Boolean))filt[b.dataset.k]=1;cardStart()});
 }
 
 /* ---------- order ---------- */
+const NUM=['Zero','One','Two','Three','Four','Five','Six','Seven'];
 let si=0,picked=[];
-function ordStart(){picked=[];const s=SEQS[si],P=PARTS[s.c];
+function ordStart(){picked=[];const SEQS=SMA[mod].seqs;si%=SEQS.length;const s=SEQS[si],P=PARTS[base()+s.c],N=NUM[s.i.length];
  $('#order').innerHTML=scr(P.bg,P.deep,`<div class="hd" style="color:${P.fg}"><span>Sort · ${si+1} / ${SEQS.length}</span><span>${s.p}</span></div><p class="q" style="color:${P.fg}">${s.t}. <span>Tap in order.</span></p><div class="slots" id="slots"></div><div class="pool" id="pool"></div>
- <div class="pan" style="margin-top:auto">${wave(si,'#111')}<p id="ordMsg">Four steps. Tap them in the order they happen.</p><div class="two"><button id="ordReset">Start over</button><button id="ordNext" class="k">Next</button></div>${HM()}</div>`);
+ <div class="pan" style="margin-top:auto">${wave(si,'#111')}<p id="ordMsg">${N} steps. Tap them in order.</p><div class="two"><button id="ordReset">Start over</button><button id="ordNext" class="k">Next</button></div>${HM()}</div>`);
  $('#pool').innerHTML=[...s.i].sort(()=>Math.random()-.5).map(t=>`<button>${t}</button>`).join('');
  slotDraw();$('#pool').querySelectorAll('button').forEach(b=>b.onclick=()=>{picked.push(b.textContent);b.remove();slotDraw()});
  $('#ordReset').onclick=ordStart;$('#ordNext').onclick=()=>{si=(si+1)%SEQS.length;ordStart()}}
-function slotDraw(){const s=SEQS[si],full=picked.length===s.i.length,P=PARTS[s.c];
+function slotDraw(){const s=SMA[mod].seqs[si],full=picked.length===s.i.length,P=PARTS[base()+s.c];
  $('#slots').innerHTML=s.i.map((_,j)=>{const t=picked[j],good=full&&t===s.i[j];return `<div class="slot ${t?'fill':''} ${good?'good':''}" style="${P.k==='C'&&!good?'color:var(--Ci)':''}">${pill(good?'#111':full&&t?'rgba(255,159,198,.9)':'rgba(255,255,255,.45)')}<b>${j+1}</b><span>${t||'…'}</span></div>`}).join('');
- if(full){const n=picked.filter((t,j)=>t===s.i[j]).length;$('#ordMsg').textContent=n===s.i.length?'All four in place.':n+' of 4 in place. Start over and try again.'}}
+ if(full){const n=picked.filter((t,j)=>t===s.i[j]).length;$('#ordMsg').textContent=n===s.i.length?'All '+NUM[n].toLowerCase()+' in place.':n+' of '+s.i.length+' in place. Start over and try again.'}}
 
 /* ---------- BCG ---------- */
-let pi=0;
+const PRODS=SMA[1].prods;let pi=0;
 function bcgStart(){$('#bcg').innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>BCG matrix · ${pi+1} / ${PRODS.length}</span><span>p. 38</span></div><p class="q" style="font-size:clamp(26px,8vw,34px)">${PRODS[pi][0]}</p>
  <div class="mx"><div class="ax v" style="grid-row:1/3"><span>low</span><span>growth</span><span>high</span></div>
  ${[['Star','hold the lead'],['Question mark','build or drop'],['Cash cow','milk it'],['Dog','divest']].map(([n,s])=>`<button data-q="${n}">${n}<small>${s}</small></button>`).join('')}
@@ -818,30 +675,30 @@ const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6
 function mem(){let m=store.get('srs',null);if(!m){m={};const t=today();store.get('learned',[]).forEach(i=>m['c'+i]={b:1,d:t+1});store.set('srs',m)}return m}
 function rate(id,r){const m=mem(),t=today(),s=m[id]||{b:0};const b=r===2?Math.min(s.b+1,5):r===1?Math.max(s.b,1):0;m[id]={b,d:t+(r===2?INT[b]:1)};store.set('srs',m)}
 const held=(id,m=mem())=>{const s=m[id];return !!s&&s.b>0&&today()<=s.d+INT[s.b]};
-const pageNo=p=>parseInt(String(p).replace(/^\D+/,''));
-const partOfId=id=>partOf(id[0]==='c'?CARDS[+id.slice(1)][1]:pageNo(CASES[+id.slice(1)][0]));
-const heldIn=i=>{const m=mem(),ids=CARDS.map((c,j)=>'c'+j).filter(id=>i==null||partOfId(id)===i);return[ids.filter(id=>held(id,m)).length,ids.length]};
+// how many post-its are held in part g, or in the whole module being studied when g is null
+const heldIn=g=>{const m=mem(),ids=IDS[g==null?mod:PARTS[g].m].filter(id=>id[0]==='c'&&(g==null||partOfId(id)===g));return[ids.filter(id=>held(id,m)).length,ids.length]};
 function streak(){const s=store.get('dstreak',{last:-9,n:0});return s.last>=today()-1?s.n:0}
 
 /* ---------- say it, then check: shared card and case screens ---------- */
 const RATE=`<div class="three"><button data-r="0">Blank</button><button data-r="1">Close</button><button data-r="2" class="k">Nailed it</button></div>`;
 const say=ph=>`<textarea class="fld say" placeholder="${ph}" aria-label="Your answer"></textarea>`;
 // one case, three steps: answer from memory, then the options, then why. done(right) is called on Next.
-function caseRun(el,i,head,bg,deep,fg,done){const[pg,sit,ask,opts,why]=CASES[i],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
+function caseRun(el,id,head,bg,deep,fg,done){const[pg,sit,ask,opts,why]=ITEM[id],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
  el.innerHTML=scr(bg,deep,`${head}<p class="q cs" style="color:${fg}">${sit}</p><p class="ask" style="color:${fg}">${ask}</p><div id="sayBox" style="padding:16px 18px 0">${say('Say it or type it before you see the options')}</div><div class="opts" id="ops" hidden>${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
- <div class="pan" style="margin-top:auto">${wave(i,'#111')}<p id="cw">Answer from memory first. It's what the exam asks you to do.</p><button class="go" id="show">Show options <span>→</span></button>${HM()}</div>`);
+ <div class="pan" style="margin-top:auto">${wave(+id.slice(1),'#111')}<p id="cw">Answer from memory first. It's what the exam asks you to do.</p><button class="go" id="show">Show options <span>→</span></button>${HM()}</div>`);
  let fin=false;
  el.querySelector('#show').onclick=()=>{el.querySelector('#sayBox').hidden=true;el.querySelector('#ops').hidden=false;el.querySelector('#show').remove();el.querySelector('#cw').textContent='Did your answer match one of these? Pick it.'};
  el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const r=b.dataset.j==='0';
-  b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');rate('s'+i,r?2:0);
+  b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');rate(id,r?2:0);
   el.querySelector('#cw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>`;el.querySelector('#cw').insertAdjacentHTML('afterend','<button class="go" id="cn">Next <span>→</span></button>');el.querySelector('#cn').onclick=()=>done(r)})}
 
 /* ---------- Daily 5 ---------- */
-function dailyPick(){const m=mem(),t=today(),ids=[...CARDS.map((c,i)=>'c'+i),...CASES.map((c,i)=>'s'+i)];
- const due=ids.filter(id=>m[id]&&m[id].d<=t).sort((a,b)=>m[a].d-m[b].d||m[a].b-m[b].b);
+// reviews that are due come from every module; new questions only come from the module being studied
+function dailyPick(){const m=mem(),t=today(),ids=IDS[mod];
+ const due=Object.keys(ITEM).filter(id=>m[id]&&m[id].d<=t).sort((a,b)=>m[a].d-m[b].d||m[a].b-m[b].b);
  const fresh=ids.filter(id=>!m[id]).sort(()=>Math.random()-.5),pick=due.slice(0,4),used=new Set(pick.map(partOfId));
  for(const id of fresh){if(pick.length>=5)break;if(!used.has(partOfId(id))||used.size>=5){pick.push(id);used.add(partOfId(id))}}
- for(const id of [...due.slice(4),...fresh,...ids.filter(id=>m[id]).sort((a,b)=>m[a].d-m[b].d)]){if(pick.length>=5)break;if(!pick.includes(id))pick.push(id)}
+ for(const id of [...due.slice(4),...fresh,...Object.keys(ITEM).filter(id=>m[id]).sort((a,b)=>m[a].d-m[b].d)]){if(pick.length>=5)break;if(!pick.includes(id))pick.push(id)}
  return pick.sort(()=>Math.random()-.5)}
 let dd;
 function dailyStart(){const t=today(),s=store.get('d5',null);dd=s&&s.day===t?s:{day:t,ids:dailyPick(),i:0,ok:0,done:false};store.set('d5',dd);dailyShow()}
@@ -850,10 +707,10 @@ function dailyShow(){const el=$('#daily');
   const n=streak();el.innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>Daily 5</span><span>done</span></div><p class="q" style="padding-top:34px">${dd.ok} of 5 held. <span>${n} day${n===1?'':'s'} in a row.</span></p><p class="cs" style="padding:18px 18px 0;margin:0;font-size:17px;line-height:1.4">Blanks come back tomorrow. Anything you nailed comes back later, just before you'd forget it. Skip a few days and the pebbles on the home screen grow back.</p>${CO.hiredToday()}
   <div class="pan" style="margin-top:auto">${wave(3,'#111')}<a class="go" href="#company" style="background:var(--E)">Go to your company <span>→</span></a><button class="go" id="more">5 more for extra practice <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);
   $('#more').onclick=()=>{dd={day:today(),ids:dailyPick(),i:0,ok:0,done:true};store.set('d5',dd);dailyShow()};return}
- const id=dd.ids[dd.i],P=PARTS[partOfId(id)],head=`<div class="hd" style="color:${P.fg}"><span>Daily 5 · ${dd.i+1} / 5 · ${P.w.slice(0,-1)}</span><span>${id[0]==='c'?'p. '+CARDS[+id.slice(1)][1]:CASES[+id.slice(1)][0]}</span></div><div class="prog">${dd.ids.map((x,j)=>`<i class="${j<dd.i?'on':''}" style="${P.k==='C'?'background:'+(j<dd.i?'var(--Ci)':'rgba(255,255,255,.25)'):''}"></i>`).join('')}</div>`;
+ const id=dd.ids[dd.i],P=PARTS[partOfId(id)],head=`<div class="hd" style="color:${P.fg}"><span>Daily 5 · ${dd.i+1} / 5 · M${P.m} ${P.w.slice(0,-1)}</span><span>${id[0]==='c'?'p. '+ITEM[id][1]:ITEM[id][0]}</span></div><div class="prog">${dd.ids.map((x,j)=>`<i class="${j<dd.i?'on':''}" style="${P.k==='C'?'background:'+(j<dd.i?'var(--Ci)':'rgba(255,255,255,.25)'):''}"></i>`).join('')}</div>`;
  const next=ok=>{if(ok)dd.ok++;dd.i++;store.set('d5',dd);dailyShow()};
- if(id[0]==='s')return caseRun(el,+id.slice(1),head,P.bg,P.deep,P.fg,next);
- const c=CARDS[+id.slice(1)];
+ if(id[0]==='s')return caseRun(el,id,head,P.bg,P.deep,P.fg,next);
+ const c=ITEM[id];
  el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg};font-size:clamp(28px,8.4vw,38px)">${c[2]}</p><div id="sayBox" style="padding:18px 18px 0">${say('Say it out loud or type it')}</div><p class="ansx" id="ans" hidden style="color:${P.fg}">${c[3]}${c[4]?`<small>${c[4]}</small>`:''}</p>
  <div class="pan" style="margin-top:auto">${wave(dd.i,'#111')}<p id="dw">Get it out of your head first, even if it's rough.</p><button class="go" id="show">Show answer <span>→</span></button>${HM()}</div>`);
  $('#show').onclick=()=>{$('#sayBox').hidden=true;$('#ans').hidden=false;$('#show').outerHTML=RATE;$('#dw').textContent='How close were you?';
@@ -861,14 +718,16 @@ function dailyShow(){const el=$('#daily');
 
 /* ---------- boss cases ---------- */
 let bp=0,bq=0,bs=0;
+// the next part of this module whose boss isn't beaten yet, or -1
+const nextBoss=(not=-1)=>PARTS.findIndex((P,g)=>P.m===mod&&g!==not&&!isCleared(g));
 function bossStart(){bq=-1;bs=0;bossShow()}
-function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[P.k],head=`<div class="hd" style="color:${P.fg}"><span>Boss case · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):(bq+1)+' / '+B.q.length}</span></div>`;
+function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[bossKey(bp)],head=`<div class="hd" style="color:${P.fg}"><span>Boss case · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):(bq+1)+' / '+B.q.length}</span></div>`;
  if(bq<0){el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg}">${B.t}.</p><p class="cs" style="color:${P.fg};padding:18px 18px 0;margin:0;font-size:19px;line-height:1.4">${B.s}</p>
   <div class="pan" style="margin-top:auto">${wave(bp,'#111')}<p>${B.q.length} linked questions. Get ${B.q.length-1} or more to clear ${P.w.slice(0,-1)}.</p><button class="go" id="bgo">Start <span>→</span></button>${HM()}</div>`);$('#bgo').onclick=()=>{bq=0;bossShow()};return}
- if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});if(all[P.k]==null||bs>all[P.k])all[P.k]=bs;store.set('boss',all);
-  const nx=BOSSES.findIndex((x,i)=>i!==bp&&!((all[PARTS[i].k]||0)>=BOSSES[i].q.length-1));
+ if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});const bk=bossKey(bp);if(all[bk]==null||bs>all[bk])all[bk]=bs;store.set('boss',all);
+  const nx=nextBoss(bp);
   el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg};padding-top:34px">${bs} of ${B.q.length}. <span>${win?P.w.slice(0,-1)+' cleared.':'Not cleared yet. You need '+need+'.'}</span></p>
-  <div class="pan" style="margin-top:auto">${wave(bp,'#111')}<button class="go" id="bre">${win?'Play again':'Try again'} <span>↻</span></button>${nx>=0?`<a class="go" href="#boss-${'abcde'[nx]}" style="background:var(--E)">Next boss: ${PARTS[nx].w.slice(0,-1)} <span>→</span></a>`:''}<a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#bre').onclick=bossStart;return}
+  <div class="pan" style="margin-top:auto">${wave(bp,'#111')}<button class="go" id="bre">${win?'Play again':'Try again'} <span>↻</span></button>${nx>=0?`<a class="go" href="#boss-${PARTS[nx].id}" style="background:var(--E)">Next boss: ${PARTS[nx].w.slice(0,-1)} <span>→</span></a>`:''}<a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#bre').onclick=bossStart;return}
  const[pg,ask,opts,why]=B.q[bq],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);let fin=false;
  el.innerHTML=scr(P.bg,P.deep,`${head}<p class="cs" style="color:${P.fg};padding:16px 18px 0;margin:0;font-size:14px;line-height:1.4;opacity:.75">${B.s}</p><p class="ask" style="color:${P.fg}">${ask}</p><div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}">${pill('rgba(255,255,255,.55)')}<span>${t}</span></button>`).join('')}</div>
  <div class="pan">${wave(bq,'#111')}<p id="bw">Pick one.</p>${HM()}</div>`);
@@ -877,16 +736,16 @@ function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get(
 
 /* ---------- cases ---------- */
 let cq=[],cx=0,cs=0;
-function caseStart(){cq=CASES.map((c,j)=>j).sort(()=>Math.random()-.5);cx=0;cs=0;caseShow()}
+function caseStart(){cq=IDS[mod].filter(id=>id[0]==='s').sort(()=>Math.random()-.5);cx=0;cs=0;caseShow()}
 function caseShow(){const bg='var(--pk)',deep='#ff86b6';
- if(cx>=cq.length){const b=store.get('cbest',0);if(cs>b)store.set('cbest',cs);
+ if(cx>=cq.length){
   $('#cases').innerHTML=scr(bg,deep,`<p class="q" style="padding-top:40px;font-size:clamp(32px,10vw,44px);line-height:1.03;letter-spacing:-.04em">${cs} of ${cq.length}. <span>${cs===cq.length?'Every scenario applied.':'Go again tomorrow. The order changes each time.'}</span></p><div class="pan" style="margin-top:auto">${wave(2,'#111')}<button class="go" id="cr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#cr').onclick=caseStart;return}
- caseRun($('#cases'),cq[cx],`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${CASES[cq[cx]][0]}</span></div>`,bg,deep,'#111',r=>{if(r)cs++;cx++;caseShow()})}
+ caseRun($('#cases'),cq[cx],`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${ITEM[cq[cx]][0]}</span></div>`,bg,deep,'#111',r=>{if(r)cs++;cx++;caseShow()})}
 
 /* ---------- drills ---------- */
-let di=0,score=0;
-function drillStart(){di=0;score=0;drillShow()}
-function drillShow(){if(di>=DRILLS.length){const b=store.get('best',0);if(score>b)store.set('best',score);
+let di=0,score=0,DRILLS=[];const bestKey=()=>'best'+(mod>1?mod:'');
+function drillStart(){DRILLS=SMA[mod].drills;di=0;score=0;drillShow()}
+function drillShow(){if(di>=DRILLS.length){const b=store.get(bestKey(),0);if(score>b)store.set(bestKey(),score);
   $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<p class="q" style="padding-top:40px">${score} of ${DRILLS.length}. <span>${score===DRILLS.length?'Those marks are yours now.':'Run it again tomorrow. Spacing does the work.'}</span></p><div class="pan" style="margin-top:auto">${wave(1,'#111')}<button class="go" id="dr">Again <span>↻</span></button><a class="go" href="#home" style="background:none;color:#fff;border:1px solid #333">Back to home <span>←</span></a></div>`);$('#dr').onclick=drillStart;return}
  const[k,t]=DRILLS[di];
  $('#drills').innerHTML=scr('var(--gr)','#8fd985',`<div class="hd"><span>${k}</span><span>${di+1} / ${DRILLS.length}</span></div><p class="q">${t}</p>
@@ -900,10 +759,10 @@ function drillShow(){if(di>=DRILLS.length){const b=store.get('best',0);if(score>
 const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
 function ixRender(){const s=$('#q').value.toLowerCase().trim(),ws=s.replace(/[^a-z0-9&\s-]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
  const hay=r=>(r[0]+' '+r[1]+' '+r[3]).toLowerCase(),stem=w=>w.length>4?w.replace(/(ing|ers|er|es|s|ed)$/,''):w;
- const rows=!s?IX:ws.length?IX.map(r=>{const h=hay(r);let n=h.includes(s)?99:0;ws.forEach(w=>{if(h.includes(stem(w)))n+=w.length>3?2:1});return[r,n]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
- $('#ixN').textContent=rows.length+' of '+IX.length+' topics';
+ const rows=!s?IX.filter(r=>r[4]===mod):ws.length?IX.map(r=>{const h=hay(r);let n=h.includes(s)?99:0;ws.forEach(w=>{if(h.includes(stem(w)))n+=w.length>3?2:1});return[r,n]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
+ $('#ixN').textContent=s?rows.length+' of '+IX.length+' topics, all modules':`Module ${mod}: ${rows.length} topics. Search covers all six modules.`;
  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
- $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${esc(r[0])}</em><span class="pg">${r[2]}</span></li>`).join('')}
+ $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${s?'M'+r[4]+' · ':''}${esc(r[0])}</em><span class="pg">${r[2]}</span></li>`).join('')}
 $('#q').oninput=ixRender;
 
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
