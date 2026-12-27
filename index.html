@@ -152,15 +152,13 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 <section id="cases" class="view" hidden></section>
 
 <style>
+.pan .won{margin:10px 0 0;background:#d5f5e3}.won a{text-decoration:underline;white-space:nowrap}.pan .agn{margin-top:6px;font-weight:700}
 .won{margin:18px 16px 0;padding:14px 16px;border-radius:18px;background:#fff;font-size:18px;font-weight:700}
 .three{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;margin-top:12px}
 .three button{min-height:56px;border-radius:30px;text-align:center;font-weight:500;font-size:16px;background:#fff;color:#111}
 .three button[data-r="0"]{background:var(--pk)}.three button.k{background:var(--gr)}
-.fld.say{min-height:84px;font-size:17px}
 .ansx{margin:0;padding:18px 18px 0;font-size:clamp(20px,5.6vw,24px);line-height:1.25;letter-spacing:-.02em;font-weight:500}
 .ansx small{display:block;margin-top:10px;font-size:14px;font-weight:400;opacity:.7}
-.d5{display:flex;justify-content:space-between;align-items:center;margin:0 18px 40px;padding:16px 20px;border-radius:30px;background:var(--E);color:#111;font-weight:500;font-size:17px}
-.d5.done{background:var(--soft);color:var(--sub)}
 .band .clr{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
 </style>
 <section id="daily" class="view" hidden></section>
@@ -205,7 +203,6 @@ main{max-width:480px}
 .scr{color:#17171a}
 .scr .hd{font-size:16px;font-weight:700;letter-spacing:-.015em;opacity:1;align-items:center;gap:12px;flex:none;min-height:56px;margin-top:env(safe-area-inset-top);padding:0 16px 0 68px}.scr .hd span:last-child{flex:none}
 .scr>:not(.hd):first-child{margin-top:calc(56px + env(safe-area-inset-top))!important;padding-top:14px!important}
-.scr>:has(>.say){flex:1;display:flex;flex-direction:column;padding-bottom:16px!important}.fld.say{flex:1;max-height:340px;resize:none}
 .prog{gap:4px;padding:10px 16px 0}.prog i{height:8px;border-radius:4px}
 .q{font-weight:800;padding:22px 16px 0}.q span{opacity:.7}
 .card .face{font-weight:800;padding:24px 16px 0}.card .ans{font-weight:600}.card .tip{font-size:16px;font-weight:600;opacity:.8;padding:14px 16px 0}
@@ -283,7 +280,7 @@ const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='drills'|
 
 /* ---------- rooms: get a case right, choose a piece ----------
    Each module has its own room, and its cases earn the pieces. The drawings and jobs are in rooms.js. Saved under mg.rooms: {have: {office: {wall: 0..}, ..} design chosen for each piece,
-   ed: {office: {k, v}, ..} piece being chosen in each room, free: pieces earned from the Daily 5 and boss cases, n: cases asked, ok: cases right, rep: the last case was a repeat}.
+   ed: {office: {k, v}, ..} piece being chosen in each room, free: pieces earned from practice and boss cases, n: cases asked, ok: cases right, rep: the last case was a repeat}.
    The first piece in a room is free, so the first thing you do is design. Answers also go into the spaced review, like every other case. */
 const RM=(()=>{
 const{ROOMS,at,svg,scene,look}=DECOR,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=s=>[...document.querySelectorAll('#rooms '+s)],buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
@@ -374,7 +371,7 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   document.documentElement.classList.toggle('lock',!['tools','more','index'].includes(v));
   document.documentElement.dataset.v=v;const b=v in BACK?BACK[v]:'#study',n=NEXT[v];$('#bk').hidden=!b;$('#fwd').hidden=!n;if(b)$('#bk').href=b;if(n)[$('#fwd').textContent,$('#fwd').href]=n;
   $('#ctx').innerHTML=CTX[v]?.()||'';tint(v==='hub'?'#bfe4ff':'#fff6e6');window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
-  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:dailyStart,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart})[v]();}
+  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart})[v]();}
 addEventListener('hashchange',route);
 /* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -421,7 +418,7 @@ function remStart(){const on=nudgeOn(),ok='serviceWorker' in navigator&&'PushMan
    pan=`<p>Update iOS in Settings → General → Software Update, then try again.</p>`}
   else if(on&&!store.get('push',{}).sent){const p=store.get('push',{});body=`<p class="st" style="padding-top:30px"><b>Last step.</b> Hand this phone to the reminder on GitHub.</p>`;
    pan=`<p>Tap below, then tap <b>Create</b> (or Submit new issue) on GitHub. Sign in to GitHub first if it asks. A "Nudges are on" notification arrives within a minute or two.</p><a class="go" id="remLink" href="${p.link}" target="_blank" rel="noopener">Open GitHub </a><button class="hm" id="remTog">Cancel</button>`}
-  else{body=`<p class="st" style="padding-top:30px"><b>Daily study nudge is ${on?'on':'off'}.</b> One notification a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.</p>`;
+  else{body=`<p class="st" style="padding-top:30px"><b>Daily study nudge is ${on?'on':'off'}.</b> One notification a day at a random time between 10 am and 10 pm. Tap it to start practising.</p>`;
    pan=`<p>${on?'No "Nudges are on" notification? <a id="remAgain" href="#remind" style="text-decoration:underline">Do the GitHub step again</a>.':'Turn it on, allow notifications, then tap Create on GitHub.'}</p><button class="go" id="remTog">${on?'Turn off':'Turn on'}</button>`}
   $('#remind').innerHTML=scr('var(--bg)','var(--soft)',`${body}<div class="pan" style="margin-top:auto">${pan}<p id="remMsg" style="margin-top:10px;color:#5c574c"></p></div>`);
   const msg=t=>$('#remMsg').textContent=t,tog=$('#remTog'),lk=$('#remLink'),ag=$('#remAgain');
@@ -472,9 +469,9 @@ function tower(st,cur){
  ${tree(24,600,1.02,'#1fa673',G)}${tree(368,600,1.25,'#1fa673',G)}
  ${r(X0,170,FW,430,K)}${floor(6,84,86,'',f6())}${floor(5,170,84,R,f5())}${floor(4,254,84,Y,f4())}${floor(3,338,84,B,f3())}${floor(2,422,84,P,f2())}${floor(1,506,94,G,f1())}
  </svg>`}
-function hub(){const d5=store.get('d5',null),did=d5&&d5.day===today()&&d5.done,n=streak(),T=TR.list().length,go=RM.next();
+function hub(){const n=streak(),B=Object.keys(PR.q).length,T=TR.list().length,go=RM.next();
  $('#hub').innerHTML=`<div id="sky">${tower([0,1,2,3,4,5].map(RM.state),mod)}</div><div id="gnd"><a class="go" id="hgo" href="#room">${go[0]}<small>${go[1]}</small></a>
- <div class="hrow"><a href="#daily">Daily 5<small>${did?'Done today':'Earns a free piece'}${n?`, ${n} day${n===1?'':'s'} in a row`:''}</small></a><a href="#tricky">Tricky cases<small>${T?T+' to drill':'None right now'}</small></a></div></div>`;
+ <div class="hrow"><a href="#daily">Practice<small>${B?B+' to try again':n?`${n} day${n===1?'':'s'} in a row`:'Earns free pieces'}</small></a><a href="#tricky">Tricky cases<small>${T?T+' to drill':'None right now'}</small></a></div></div>`;
  $('#hgo').onclick=()=>setMod(go[2]);
  $('#hub').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMod(+b.dataset.m))}
 
@@ -531,7 +528,7 @@ function bcgStart(){$('#bcg').innerHTML=scr('var(--E)','#ffd21f',`<div class="hd
 const INT=[1,1,3,7,14,30];
 const today=()=>{const d=new Date();return Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)};
 function mem(){let m=store.get('srs',null);if(!m){m={};const t=today();store.get('learned',[]).forEach(i=>m['c'+i]={b:1,d:t+1});store.set('srs',m)}return m}
-function rate(id,r){const m=mem(),t=today(),s=m[id]||{b:0};const b=r===2?Math.min(s.b+1,5):r===1?Math.max(s.b,1):0;m[id]={b,d:t+(r===2?INT[b]:1)};store.set('srs',m);if(id[0]==='s')TR.mark(id,r===2)}
+function rate(id,r){const m=mem(),t=today(),s=m[id]||{b:0};const b=r===2?Math.min(s.b+1,5):r===1?Math.max(s.b,1):0;m[id]={b,d:t+(r===2?INT[b]:1)};store.set('srs',m);if(id[0]==='s')TR.mark(id,r>0)}
 /* cases you get wrong, on any screen. Saved under mg.tricky: {case id: {w: times missed, r: right since the last miss, d: day last counted, n: rooms count then}}.
    Missed once, it has to be right twice to leave. Missed twice or more it is tricky: right three times, the third on a later day. A miss starts the count again. */
 const TR={all:()=>store.get('tricky',{}),
@@ -546,42 +543,44 @@ const held=(id,m=mem())=>{const s=m[id];return !!s&&s.b>0&&today()<=s.d+INT[s.b]
 const heldIn=g=>{const m=mem(),ids=IDS[g==null?mod:PARTS[g].m].filter(id=>id[0]==='c'&&(g==null||partOfId(id)===g));return[ids.filter(id=>held(id,m)).length,ids.length]};
 function streak(){const s=store.get('dstreak',{last:-9,n:0});return s.last>=today()-1?s.n:0}
 
-/* ---------- say it, then check: shared card and case screens ---------- */
-const RATE=`<div class="three"><button data-r="0">Blank</button><button data-r="1">Close</button><button data-r="2" class="k">Nailed it</button></div>`;
-const say=ph=>`<textarea class="fld say" placeholder="${ph}" aria-label="Your answer"></textarea>`;
-// one case, three steps: answer from memory, then the options, then why. done(right) is called on Next.
-function caseRun(el,id,head,bg,deep,fg,done){const[pg,sit,ask,opts,why]=ITEM[id],o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);
- el.innerHTML=scr(bg,deep,`${head}<p class="q cs" style="color:${fg}">${sit}</p><p class="ask" style="color:${fg}">${ask}</p><div id="sayBox" style="padding:16px 18px 0">${say('Say it or type it before you see the options')}</div><div class="opts" id="ops" hidden>${o.map(([t,j])=>`<button class="opt" data-j="${j}"><span>${t}</span></button>`).join('')}</div>
- <div class="pan" style="margin-top:auto"><p id="cw">Answer from memory first. It's what the exam asks you to do.</p><button class="go" id="show">Show options </button></div>`);
- let fin=false;
- el.querySelector('#show').onclick=()=>{el.querySelector('#sayBox').hidden=true;el.querySelector('#ops').hidden=false;el.querySelector('#show').remove();el.querySelector('#cw').textContent='Did your answer match one of these? Pick it.'};
- el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const r=b.dataset.j==='0';
-  b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');rate(id,r?2:0);
-  el.querySelector('#cw').innerHTML=`<b>${r?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span>`;el.querySelector('#cw').insertAdjacentHTML('afterend','<button class="go" id="cn">Next </button>');el.querySelector('#cn').onclick=()=>done(r)})}
+/* ---------- one question, tap an answer: shared by practice and the cases ---------- */
+// the right answer is opts[0]. answered(right) is called on the tap and can return a line to show, done(right) on Next
+function tapRun(el,head,bg,{sit,ask,opts,why,pg},answered,done){const o=opts.map((t,j)=>[t,j]).sort(()=>Math.random()-.5);let fin=false;
+ el.innerHTML=scr(bg,'',`${head}${sit?`<p class="q cs">${sit}</p><p class="ask">${ask}</p>`:`<p class="q" style="font-size:clamp(27px,8vw,36px);line-height:1.08">${ask}</p>`}<div class="opts">${o.map(([t,j])=>`<button class="opt" data-j="${j}"><span>${t}</span></button>`).join('')}</div>
+ <div class="pan" id="cp" hidden></div>`);
+ el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(fin)return;fin=true;const r=b.dataset.j==='0',p=el.querySelector('#cp');
+  b.classList.add(r?'right':'wrong');if(!r)el.querySelector('.opt[data-j="0"]').classList.add('right');const more=answered(r)||'';
+  p.innerHTML=`<p><b>${r?'Right.':'Not this one.'}</b> ${why} <span style="opacity:.6">${pg}</span></p>${more}<button class="go" id="cn">Next</button>`;p.hidden=false;p.scrollIntoView({block:'end'});p.querySelector('#cn').onclick=()=>done(r)})}
+const caseQ=id=>{const[pg,sit,ask,opts,why]=ITEM[id];return{sit,ask,opts,why,pg}};
+// the tap questions for each post-it
+const TAPS={};MODS.forEach(n=>[...SMA[n].quick.flat().map(([c,,...x])=>[c,...x]),...SMA[n].tap].forEach(([c,...x])=>{if(c!=null)(TAPS['c'+((n-1)*1000+c)]??=[]).push(x)}));
 
-/* ---------- Daily 5 ---------- */
-// reviews that are due come from every module; new questions only come from the module being studied
-function dailyPick(){const m=mem(),t=today(),ids=IDS[mod];
- const due=Object.keys(ITEM).filter(id=>m[id]&&m[id].d<=t).sort((a,b)=>m[a].d-m[b].d||m[a].b-m[b].b);
- const fresh=ids.filter(id=>!m[id]).sort(()=>Math.random()-.5),pick=due.slice(0,4),used=new Set(pick.map(partOfId));
- for(const id of fresh){if(pick.length>=5)break;if(!used.has(partOfId(id))||used.size>=5){pick.push(id);used.add(partOfId(id))}}
- for(const id of [...due.slice(4),...fresh,...Object.keys(ITEM).filter(id=>m[id]).sort((a,b)=>m[a].d-m[b].d)]){if(pick.length>=5)break;if(!pick.includes(id))pick.push(id)}
- return pick.sort(()=>Math.random()-.5)}
-let dd;
-function dailyStart(){const t=today(),s=store.get('d5',null);dd=s&&s.day===t?s:{day:t,ids:dailyPick(),i:0,ok:0,done:false};store.set('d5',dd);dailyShow()}
-function dailyShow(){const el=$('#daily');
- if(dd.i>=dd.ids.length){if(!dd.done){dd.done=true;const s=store.get('dstreak',{last:-9,n:0}),t=today();if(s.last!==t){s.n=s.last===t-1?s.n+1:1;s.last=t;store.set('dstreak',s);dd.gift=1;RM.gift()}}store.set('d5',dd);
-  const n=streak();el.innerHTML=scr('var(--E)','#ffd21f',`<div class="hd"><span>Daily 5</span><span>done</span></div><p class="q" style="padding-top:34px">${dd.ok} of 5 held. <span>${n} day${n===1?'':'s'} in a row.</span></p><p class="cs" style="padding:18px 18px 0;margin:0;font-size:17px;line-height:1.4">Blanks come back tomorrow. Anything you nailed comes back later, just before you'd forget it. </p>${dd.gift?'<p class="won">You earned a free piece for your rooms.</p>':''}
-  <div class="pan" style="margin-top:auto"><a class="go" href="#room">${dd.gift?'Use your free piece':'Go to your room'}</a><button class="go alt" id="d5m">5 more for extra practice </button></div>`);
-  $('#d5m').onclick=()=>{dd={day:today(),ids:dailyPick(),i:0,ok:0,done:true};store.set('d5',dd);dailyShow()};return}
- const id=dd.ids[dd.i],P=PARTS[partOfId(id)],head=`<div class="hd" style="color:${P.fg}"><span>Daily 5 · ${dd.i+1} / 5 · M${P.m} ${P.w.slice(0,-1)}</span><span>${id[0]==='c'?'p. '+ITEM[id][1]:ITEM[id][0]}</span></div><div class="prog">${dd.ids.map((x,j)=>`<i class="${j<dd.i?'on':''}"></i>`).join('')}</div>`;
- const next=ok=>{if(ok)dd.ok++;dd.i++;store.set('d5',dd);dailyShow()};
- if(id[0]==='s')return caseRun(el,id,head,P.bg,P.deep,P.fg,next);
- const c=ITEM[id];
- el.innerHTML=scr(P.bg,P.deep,`${head}<p class="q" style="color:${P.fg};font-size:clamp(28px,8.4vw,38px)">${c[2]}</p><div id="sayBox" style="padding:18px 18px 0">${say('Say it out loud or type it')}</div><p class="ansx" id="ans" hidden style="color:${P.fg}">${c[3]}${c[4]?`<small>${c[4]}</small>`:''}</p>
- <div class="pan" style="margin-top:auto"><p id="dw">Get it out of your head first, even if it's rough.</p><button class="go" id="show">Show answer </button></div>`);
- $('#show').onclick=()=>{$('#sayBox').hidden=true;$('#ans').hidden=false;$('#show').outerHTML=RATE;$('#dw').textContent='How close were you?';
-  $('#daily').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate(id,r);next(r===2)})}}
+/* ---------- practice: questions with no end, and the ones you miss come round more ----------
+   Saved under mg.prac: n = questions asked, bar = right answers towards the next free piece, last = the question before,
+   q = missed questions on their way back {id: {at: ask again once n gets here, left: right answers still needed}},
+   w = how often each question was missed, less the times it was right since. A higher w makes it come up more. */
+const PR={n:0,bar:0,last:'',q:{},w:{},...store.get('prac',{})},FULL=5;
+function pracPick(){const m=mem(),t=today(),ok=id=>ITEM[id]&&id!==PR.last,any=a=>a[Math.floor(Math.random()*a.length)];
+ // 1. a missed question whose turn has come
+ const back=Object.keys(PR.q).filter(id=>ok(id)&&PR.q[id].at<=PR.n).sort((a,b)=>PR.q[a].at-PR.q[b].at)[0];if(back)return back;
+ // 2. reviews that are due come from every module, new questions from the module being studied
+ const free=id=>ok(id)&&!PR.q[id],due=Object.keys(m).filter(id=>free(id)&&m[id].d<=t).sort((a,b)=>m[a].d-m[b].d).slice(0,6),fresh=IDS[mod].filter(id=>free(id)&&!m[id]);
+ if(due.length&&(!fresh.length||Math.random()<.6))return any(due);if(fresh.length)return any(fresh);
+ // 3. all seen: draw from the module, with extra tickets for the ones missed most
+ return any(IDS[mod].filter(ok).flatMap(id=>Array(1+3*Math.min(PR.w[id]||0,4)).fill(id)))}
+function pracMark(id,r){const m=mem(),q=PR.q[id];PR.n++;PR.last=id;
+ if(!r){rate(id,0);PR.q[id]={at:PR.n+3,left:2};PR.w[id]=(PR.w[id]||0)+1}
+ else{if(PR.w[id]&&!--PR.w[id])delete PR.w[id];
+  // a repeat has to be right twice, and then it still comes back tomorrow
+  if(q){if(--q.left)q.at=PR.n+8;else{delete PR.q[id];rate(id,1)}if(id[0]==='s'&&PR.q[id])TR.mark(id,true)}
+  else if(!m[id]||m[id].d<=today())rate(id,2);PR.bar++}
+ let won='';if(PR.bar>=FULL){PR.bar=0;won='<p class="won">You earned a free piece. <a href="#room">Use it now</a></p>';RM.gift();
+  const s=store.get('dstreak',{last:-9,n:0}),t=today();if(s.last!==t){s.n=s.last===t-1?s.n+1:1;s.last=t;store.set('dstreak',s)}}
+ store.set('prac',PR);const on=won?FULL:PR.bar;document.querySelectorAll('#daily .prog i').forEach((x,j)=>x.classList.toggle('on',j<on));
+ return won||(r?'':'<p class="agn">This one will come back in a few turns.</p>')}
+function pracShow(){const id=pracPick(),P=PARTS[partOfId(id)],T=TAPS[id],c=id[0]==='s'?null:T[Math.floor(Math.random()*T.length)];
+ tapRun($('#daily'),`<div class="hd"><span>${PR.q[id]?'You missed this one. Try again':`Module ${P.m}, ${P.w.slice(0,-1)}`}</span></div><div class="prog" role="img" aria-label="${PR.bar} of ${FULL} right towards a free piece">${Array.from({length:FULL},(_,j)=>`<i class="${j<PR.bar?'on':''}"></i>`).join('')}</div>`,P.bg,
+  c?{ask:c[0],opts:c[1],why:c[2],pg:'p. '+ITEM[id][1]}:caseQ(id),r=>pracMark(id,r),pracShow)}
 
 /* ---------- boss cases ---------- */
 let bp=0,bq=0,bs=0;
@@ -607,7 +606,7 @@ function caseStart(){cq=IDS[mod].filter(id=>id[0]==='s').sort(()=>Math.random()-
 function caseShow(){const bg='var(--pk)',deep='#ff86b6';
  if(cx>=cq.length){
   $('#cases').innerHTML=scr(bg,deep,`<p class="q" style="padding-top:40px;font-size:clamp(32px,10vw,44px);line-height:1.03;letter-spacing:-.04em">${cs} of ${cq.length}. <span>${cs===cq.length?'Every scenario applied.':'Go again tomorrow. The order changes each time.'}</span></p><div class="pan" style="margin-top:auto"><button class="go" id="cr">Again </button><a class="go alt" href="#study">Back to study </a></div>`);$('#cr').onclick=caseStart;return}
- caseRun($('#cases'),cq[cx],`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${ITEM[cq[cx]][0]}</span></div>`,bg,deep,'#111',r=>{if(r)cs++;cx++;caseShow()})}
+ tapRun($('#cases'),`<div class="hd"><span>Case · ${cx+1} / ${cq.length}</span><span>${ITEM[cq[cx]][0]}</span></div>`,bg,caseQ(cq[cx]),r=>{rate(cq[cx],r?2:0)},r=>{if(r)cs++;cx++;caseShow()})}
 
 /* ---------- drills ---------- */
 let di=0,score=0,DRILLS=[];const bestKey=()=>'best'+(mod>1?mod:'');

@@ -53,7 +53,7 @@ function commit() { // only when the phone list actually changed
 commit();
 if (welcome) {
   webpush.setVapidDetails('https://shuenshuentan.github.io/margins/', PUB, PRIV);
-  const r = await webpush.sendNotification(welcome, JSON.stringify({ title: 'Nudges are on', body: 'One a day at a random time between 10 am and 10 pm. Tap it to start your Daily 5.', url: './#daily' }), { TTL: 3600 });
+  const r = await webpush.sendNotification(welcome, JSON.stringify({ title: 'Nudges are on', body: 'One a day at a random time between 10 am and 10 pm. Tap it to start practising.', url: './#daily' }), { TTL: 3600 });
   console.log('Phone added, confirmation sent', r.statusCode);
   process.exit(0);
 }

@@ -3,7 +3,8 @@
    cards: [kind y|p|g, page, front, back, memory hook]. seqs: {t, p, i: steps in order, c: part 0-4}. prods: BCG products (Module 1 only).
    drills: [label, question, answer (a positive number), working]. ix: exam index [cue words, topic, pages, figure].
    cases: [pages, scenario, question, [right, wrong, wrong, wrong], why]. bosses: one per part {t, s, q: [pages, question, options, why]}.
-   quick: one list per part, [card it tests or null, page, question, [right, wrong, wrong], why]. A miss sends that card back to the Daily 5.
+   quick: one list per part, [card it tests or null, page, question, [right, wrong, wrong], why]. Practice asks these instead of showing the card.
+   tap: more of the same for the cards quick doesn't cover, [card, question, [right, wrong, wrong], why].
    Progress is saved by position in cards, cases and quick, so only ever add to the end of a list. */
 SMA[1]={name:'Introduction to SMA',
 parts:[
@@ -134,6 +135,14 @@ bosses:[
 ['p. 38','The cold brew is a…',['Question mark','Star','Cash cow','Dog'],'Low share in a high-growth market. Invest to build share or drop it.'],
 ['p. 39','The two supermarkets point to which of Porter\'s forces?',['Customers (buyer power)','Suppliers','New entrants','Substitutes'],'A few buyers with a big share of sales means high buyer power. Quantify it: number of buyers and their share.'],
 ['p. 41','The sugar tax goes under which PEST heading?',['Political (and legal)','Social','Economic','Technological'],'Regulation is the key issue on the political and legal side of PEST.']]}],
+tap:[
+[11,"What does +5 to 10bp cost on a $100,000 loan?",["$50 to $100 a year", "$5 to $10 a year", "$500 to $1,000 a year"],"One basis point is 0.01%, so 5 to 10bp of $100,000 is $50 to $100."],
+[16,"Which of these improves a value chain?",["Linking activities better than rivals do", "Adding more approval steps", "Raising every price"],"You can also cut activities that add no value, use cheaper inputs or find new ways."],
+[26,"A new rival opens next door. Where does it go in a SWOT?",["Threats", "Weaknesses", "Strengths"],"Strengths and weaknesses are internal. A rival is outside."],
+[27,"Which of these is a distinctive capability?",["A patent", "Standard accounting software", "A common machine"],"Rivals can copy most technical capabilities, but not a patent."],
+[28,"Which tool looks at your portfolio of products?",["BCG matrix", "Porter's five forces", "PEST"],"Five forces is for the industry. PEST is for the wider environment."],
+[29,"What does SLEPT add to PEST?",["Legal", "Environmental", "Education"],"PESTEL then adds environmental."],
+[30,"How do Porter and Kramer see CSR?",["As strategy: it can help society and the firm", "As damage control", "As a cost with no return"],"They look for opportunities that help both."]],
 quick:[[
 [2,'p. 4','When is something “truly valuable”?',['It gives economic value and sustainable value to society','It makes the most profit this year','It costs the least to make'],'Both halves have to be true.'],
 [2,'p. 4','A product sells well but harms the community. Is it truly valuable?',['No, society has to gain too','Yes, it makes money','Yes, if customers like it'],'Economic value alone doesn\'t pass the p. 4 test.'],

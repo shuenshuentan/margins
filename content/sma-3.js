@@ -166,6 +166,12 @@ bosses:[
 ['p. 139',"The CEO wants to see bottlenecks and what each activity uses. Which approach fits?",["Activity-based budgeting","Zero-based budgeting","Incremental budgeting","A static budget"],"ABB builds the budget from activities and cost drivers, so it shows imbalances across departments."],
 ['p. 141',"With Beyond Budgeting, how would branches be judged?",["Against each other, with hindsight","Against a fixed annual target","Against last year plus 3%","Against zero spending"],"Relative performance with hindsight replaces fixed targets."],
 ['p. 141',"What would replace the annual budget for looking ahead?",["Rolling forecasts","A five-year budget","Monthly audits","Variance reports"],"Rolling forecasts adapt as conditions change and aren't tied to a budget target."]]}],
+tap:[
+[1,"What should a budget start from?",["The strategic plan", "Last year's spending", "The cash balance"],"Strategic plan, then operational plan, then master budget."],
+[5,"Which of these is a use of a budget?",["Early warning of problems", "Proving fraud", "Setting tax rates"],"Budgets also allocate, coordinate, communicate, motivate and judge performance."],
+[17,"StarCo's static material variance was favourable. Why was it misleading?",["They simply made fewer units", "Prices had doubled", "Materials were wasted"],"A static variance mixes volume with performance."],
+[23,"You buy cheap, poor quality materials. What usually happens?",["Good price variance, bad efficiency variances", "Bad price variance, good efficiency variances", "Every variance improves"],"Waste and rework push up material, labour and overhead use."],
+[37,"How does Beyond Budgeting judge performance?",["Against benchmarks, once conditions are known", "Against a target fixed a year ahead", "Against last year plus 5%"],"It is relative performance, with hindsight."]],
 quick:[[
 [0,'p. 101',"Which plan is very detailed and usually covers one year?",["Operational plan","Strategic plan","Mission statement"],"Strategic plans are broad and long-term."],
 [2,'p. 102',"Which comes first in a master budget?",["Operating budget","Financial budget","Balance sheet"],"You need sales and costs before the financial statements."],

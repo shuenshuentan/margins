@@ -164,6 +164,10 @@ bosses:[
 ['p. 85',"The data exists, but the reports are poor. Which approach fits?",["Meet managers and analyse their decisions","Draw a data flow diagram","Buy more storage","Run a stocktake"],"A data flow diagram suits a lack of information. Poor reports call for the CSF approach or analysing decisions."],
 ['p. 91',"“Will this return more than it costs?” is which test?",["Economic feasibility","Technical feasibility","Operational feasibility","Strategic fit"],"Technical: can we? Economic: is it worth it? Operational: will it be used?"],
 ['p. 94',"The vendor's quote covers software only. Which cost is most likely missing?",["Migrating data and training staff","Last year's maintenance","The hospital's rent","The audit fee"],"Costs also include hardware, testing, migration, training, contingency and opportunity cost."]]}],
+tap:[
+[2,"You can't verify a source. Which factor covers that?",["Flexibility and a focus on risk", "Judgment", "Analysis and interpretation"],"Judgment is about time and resources. Analysis is about which tools to use."],
+[7,"Which of these gives a stakeholder power?",["Their support is time critical", "They are well known", "They live nearby"],"Mitchell: influence, legitimacy, and how urgent their support is."],
+[19,"Two websites count “users” in different ways. Which limit of outside data is that?",["Non-uniform measures", "Incomplete data", "Late data"],"You can't compare them if they measure different things."]],
 quick:[[
 [0,'p. 45',"A list of raw temperature readings is…",["Data","Information","Knowledge"],"Data is raw. It becomes information once it's arranged in a meaningful pattern."],
 [1,'p. 45',"“Stewardship builds…” what?",["Trust","Profit","Growth"],"The fourth Global Management Accounting Principle."],
