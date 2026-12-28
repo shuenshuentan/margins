@@ -134,6 +134,31 @@ ix:[
 ['decentralised, no budgets, hindsight, trust, Managing without budgets','Beyond Budgeting','141–142',''],
 ['','Contemporary management model','141',''],
 ['Handelsbanken, Volvo, Borealis, Hilcorp','Companies without budgets','142','']],
+// worksheets: tables to fill in. {id, t: title, pg, s: the case, steps, ask: questions after the table}
+// a step: {t, facts: [what the case says that this step needs], by: 'col' if it is worked down each column, rows}
+// a row: {l: label, v: [one right answer per column], w: how to get them, given: columns filled in already (true = all), f: for totals, how the row follows from the ones above, (this step's rows, column) => number}
+sheets:[
+{id:'cash',t:'Cash budget',pg:'pp. 114–115',cols:['April','May','June'],
+ s:"Corner Bikes is a bike shop. It wants to buy a delivery van in May and needs a cash budget for April to June, to see if it can afford to.",
+ steps:[
+ {t:'Cash coming in',facts:['Sales: March $60,000, April $50,000, May $70,000, June $80,000.','30% of sales are paid in cash. The other 70% are on credit, and customers pay the month after the sale.'],rows:[
+  {l:'Cash sales',v:[15000,21000,24000],w:"30% of the same month's sales. April: 30% × $50,000 = $15,000."},
+  {l:'Collected from credit sales',v:[42000,35000,49000],w:"70% of last month's sales. April: 70% × March's $60,000 = $42,000."},
+  {l:'Total receipts',v:[57000,56000,73000],w:'Cash sales plus credit collections. April: $15,000 + $42,000 = $57,000.',f:(r,c)=>r[0][c]+r[1][c],sum:1}]},
+ {t:'Cash going out',facts:['Stock bought: March $30,000, April $42,000, May $48,000, June $36,000. Suppliers are paid the month after.','Operating costs are $20,000 a month, paid as they arise. That includes $2,000 of depreciation.','The van costs $20,000, paid in May.'],rows:[
+  {l:'Paid to suppliers',v:[30000,42000,48000],w:"Last month's purchases. April pays for March's $30,000."},
+  {l:'Operating costs paid',v:[18000,18000,18000],w:'$20,000 less $2,000 depreciation. Depreciation is not a cash payment.'},
+  {l:'Delivery van',v:[0,20000,0],given:true},
+  {l:'Total payments',v:[48000,80000,66000],w:'Suppliers, operating costs and the van. May: $42,000 + $18,000 + $20,000 = $80,000.',f:(r,c)=>r[0][c]+r[1][c]+r[2][c],sum:1}]},
+ {t:'Cash left each month',by:'col',facts:['Cash at 1 April is $12,000.','Use the minus key if the cash runs out.'],rows:[
+  {l:'Opening cash',v:[12000,21000,-3000],given:[0],w:'The closing cash of the month before.',f:(r,c)=>r[3][c-1]},
+  {l:'Add total receipts',v:[57000,56000,73000],given:true},
+  {l:'Less total payments',v:[48000,80000,66000],given:true},
+  {l:'Closing cash',v:[21000,-3000,4000],w:'Opening cash plus receipts less payments. May: $21,000 + $56,000 − $80,000 = −$3,000.',f:(r,c)=>r[0][c]+r[1][c]-r[2][c],sum:1}]}],
+ ask:[
+  ['p. 115','The budget shows Corner Bikes $3,000 short at the end of May. What should management do?',['Arrange a short loan, or delay the van to June or later','Leave depreciation out to save cash','Nothing, because May sales beat April sales','Wait until the end of May and see'],'A cash budget shows a shortage early enough to plan for it, by borrowing or by moving the spending. Higher May sales do not help in time, because 70% of that cash arrives in June.'],
+  ['p. 114','Corner Bikes could make a profit in May and still run out of cash. Why?',['Profit ignores when the money moves in and out','Profit leaves out depreciation','Credit sales are never counted in profit','Cash budgets include only cash sales'],'The budgeted income statement counts a sale when it is made. The cash budget counts it when the customer pays. The van also uses cash at once, but its cost reaches profit slowly, through depreciation.']]}],
+
 cases:[
 ['p. 103',"A factory can make 10,000 drones a year. Customers would buy 30,000.","What sales level should the budget use?",["10,000, since capacity is the limit","30,000, since demand is the limit","20,000, the average of the two","It can't be budgeted until it expands"],"Budget to the limiting factor. If capacity were 30,000 and demand 10,000, the answer would still be 10,000."],
 ['p. 103',"A tech firm's market shifts every quarter. By June its annual budget is useless for planning the next year.","Which budget helps most?",["A rolling 12-month budget","A larger annual budget","A five-year operating budget","A separate budget per product"],"A rolling budget always looks 12 months ahead, because a new month or quarter is added as each one ends."],

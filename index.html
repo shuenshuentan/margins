@@ -212,6 +212,23 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 </style>
 <section id="write" class="view" hidden></section>
 
+<!-- WORKSHEETS -->
+<style>
+.wtb{margin:14px 12px 16px}.wtb .wr{padding:9px 0}.wtb .wr+.wr{border-top:1px solid var(--line)}.wtb .lb{margin:0 2px 6px;font-size:16px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.wtb .wcs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.wtb .wh{font-size:15px;font-weight:700;color:#5c574c;text-align:right;padding-bottom:5px}.wtb .wh span{padding-right:10px}
+.wc{min-height:46px;border-radius:13px;background:#fff;text-align:right;padding:0 10px;font-size:18px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#17171a;display:flex;align-items:center;justify-content:flex-end;scroll-margin:70px 0 calc(var(--ph,330px) + 12px)}
+.wc.gv{background:none;font-weight:500;color:#5c574c}.wr.sum .wc:not(.gv){font-weight:800}
+.wc.at{box-shadow:0 0 0 3px #17171a}.wc.at:not(.ok)::after{content:"";width:2px;height:20px;background:#17171a;margin-left:2px;animation:wcb 1s steps(2,start) infinite}@keyframes wcb{to{visibility:hidden}}
+.wc.ok{background:#7fdcae;color:#04261a}.wc.no{background:#ffc9bd;color:#5a160b}.wc.fo{background:#ffe08a}
+.wtb .wk{margin:7px 2px 0;font-size:15.5px;line-height:1.35;color:#17171a}
+#wpad{position:sticky;bottom:0;z-index:2;padding-top:12px}#wpad>p{margin:0 2px 10px;font-weight:600}
+.wky{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.wky button{min-height:48px;border-radius:13px;background:#f1eadb;text-align:center;font-size:22px;font-weight:700;touch-action:manipulation}.wky button:active{background:#e2d8c2}
+.wky .nx{grid-row:3/5;grid-column:4;background:#ffd23f;font-size:18px;font-weight:800;letter-spacing:-.03em}.wky .nx:active{background:#f0c22c}.wky button svg{display:block;margin:auto}
+.wfa{margin:0;padding-left:18px;font-size:17px;font-weight:500;line-height:1.35}.wfa li+li{margin-top:5px}
+@media(max-height:680px){.wky button{min-height:42px}#wpad{padding-bottom:calc(8px + env(safe-area-inset-bottom))}}
+</style>
+<section id="sheet" class="view" hidden></section>
+
 </main>
 
 <!-- THE LOOK: shared by every screen. Bold flat colours, white answer cards and sheets, yellow main button -->
@@ -232,7 +249,7 @@ main{max-width:480px}
 .scr .qc :is(.q,.ask,.sit){margin:0;padding:0}.scr .qc .sit{font-size:19px;font-weight:500;line-height:1.35;letter-spacing:-.01em}.sit+.ask{margin-top:12px!important}
 .scr .ask{font-size:24px;font-weight:800;line-height:1.12;letter-spacing:-.035em}.scr .ask.big{font-size:clamp(26px,7.6vw,34px);line-height:1.08}
 .qc .slots,.qc .mx{padding:16px 0 0}
-.scr .hd{font-size:16px;font-weight:700;letter-spacing:-.015em;opacity:1;align-items:center;gap:12px;flex:none;min-height:56px;margin-top:env(safe-area-inset-top);padding:0 16px 0 68px}.scr .hd span:last-child{flex:none}
+.scr .hd{font-size:16px;font-weight:700;letter-spacing:-.015em;opacity:1;align-items:center;gap:12px;flex:none;min-height:56px;margin-top:env(safe-area-inset-top);padding:0 16px 0 68px}.scr .hd span:last-child{flex:none}.scr .hd{position:sticky;top:0;z-index:3;background:#fff6e6}
 .scr>:not(.hd):first-child{margin-top:calc(56px + env(safe-area-inset-top))!important;padding-top:14px!important}
 .prog{gap:4px;padding:10px 16px 0}.prog i{height:8px;border-radius:4px}
 .q{font-weight:800;padding:22px 16px 0}.q span{opacity:.7}
@@ -279,13 +296,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=25"></script>
-<script src="content/sma-2.js?v=25"></script>
-<script src="content/sma-3.js?v=25"></script>
-<script src="content/sma-4.js?v=25"></script>
-<script src="content/sma-5.js?v=25"></script>
-<script src="content/sma-6.js?v=25"></script>
-<script src="rooms.js?v=25"></script>
+<script src="content/sma-1.js?v=26"></script>
+<script src="content/sma-2.js?v=26"></script>
+<script src="content/sma-3.js?v=26"></script>
+<script src="content/sma-4.js?v=26"></script>
+<script src="content/sma-5.js?v=26"></script>
+<script src="content/sma-6.js?v=26"></script>
+<script src="rooms.js?v=26"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -308,9 +325,9 @@ const setMod=n=>{if(n!==mod){mod=n;store.set('mod',n)}},base=()=>(mod-1)*5,isCle
 const KIND={y:'Definitions',p:'Lists',g:'Exam moves'};
 
 /* ---------- the ways to practise a module ---------- */
-const ACTS=[['write','Written answers'],['cases','Cases'],['boss','Mini case studies'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
-const actNote=id=>{const m=SMA[mod];return{write:m.written&&wrNote(),boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
-const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='write'||SMA[mod].written)&&(id!=='drills'||SMA[mod].drills.length));
+const ACTS=[['write','Written answers'],['sheet','Worksheets'],['cases','Cases'],['boss','Mini case studies'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
+const actNote=id=>{const m=SMA[mod];return{write:m.written&&wrNote(),sheet:m.sheets&&wsNote(),boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
+const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='write'||SMA[mod].written)&&(id!=='sheet'||SMA[mod].sheets)&&(id!=='drills'||SMA[mod].drills.length));
 
 /* ---------- rooms: get a case right, choose a piece ----------
    Each module has its own room, and its cases earn the pieces. The drawings and jobs are in rooms.js. Saved under mg.rooms: {have: {office: {wall: 0..}, ..} design chosen for each piece,
@@ -392,7 +409,7 @@ function next(){const m=[...ROOMS.keys()].map(i=>(now()+i)%6).find(i=>todo(i).le
 return{start,label,state,next,asked:()=>S.n,gift(){S.free++;save()}}})();
 
 /* ---------- routing ---------- */
-const VIEWS=['hub','rooms','tools','more','cards','cases','daily','boss','order','bcg','drills','index','remind','write'];
+const VIEWS=['hub','rooms','tools','more','cards','cases','daily','boss','order','bcg','drills','index','remind','write','sheet'];
 let cardPart=null;
 // the name shown at the top. Study screens show their own
 const CTX={hub:()=>'Margins',rooms:()=>RM.label(),tools:()=>'Module '+mod,more:()=>'More',write:()=>'Written answers',index:()=>'Find a page'};
@@ -409,7 +426,7 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   document.documentElement.classList.toggle('lock',!['tools','more','index','write'].includes(v));
   document.documentElement.dataset.v=v;const b=v in BACK?BACK[v]:'#study',n=NEXT[v];$('#bk').hidden=!b;$('#fwd').hidden=!n;if(b)$('#bk').href=b;if(n)[$('#fwd').textContent,$('#fwd').href]=n;
   $('#ctx').innerHTML=CTX[v]?.()||'';tint(v==='hub'?'#bfe4ff':'#fff6e6');window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
-  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart,write:wrList})[v]();}
+  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart,write:wrList,sheet:wsList})[v]();}
 addEventListener('hashchange',route);
 /* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -519,10 +536,11 @@ function hub(){const n=streak(),B=Object.keys(PR.q).length,T=TR.list().length,go
 function toolNext(){const W=SMA[mod].written;if(W?.some(wrDue))return['#write','Redo a written answer',wrNote()];
  for(let g=base();g<base()+5;g++){if(isCleared(g))continue;const P=PARTS[g],w=P.w.slice(0,-1),[done,n]=heldIn(g);
   return done<n?['#part-'+P.id,`${done?'Keep going with':'Start with'} ${w}`,`${n-done} post-it${n-done===1?'':'s'} to go`]:['#boss-'+P.id,`${w} mini case study`,'One story, 4 linked questions']}
+ if(SMA[mod].sheets?.some(w=>!WS[w.id]?.of))return['#sheet','Fill in a worksheet',wsNote()];
  return W?.some(w=>!WR[w.n]?.of)?['#write','Write an answer',wrNote()]:['#cases','Practise cases',actNote('cases')]}
-function tools(){const M=SMA[mod],[h,t,n]=toolNext(),[done,all]=heldIn(null),row=(id,w,x)=>`<a href="#${id}"><b>${w}</b><small>${x}</small></a>`,extra=acts().filter(([id])=>!['write','cases','cards'].includes(id));
+function tools(){const M=SMA[mod],[h,t,n]=toolNext(),[done,all]=heldIn(null),row=(id,w,x)=>`<a href="#${id}"><b>${w}</b><small>${x}</small></a>`,extra=acts().filter(([id])=>!['write','sheet','cases','cards'].includes(id));
  $('#tools').innerHTML=`<h1>${M.name}</h1><a class="go tnx" href="${h}">${t}<small>${n}</small></a>
- <div class="tmn">${row('cards','Post-its',`${done} of ${all} learned`)}${row('cases','Cases',actNote('cases'))}${M.written?row('write','Written answers',wrNote()):''}</div>
+ <div class="tmn">${row('cards','Post-its',`${done} of ${all} learned`)}${row('cases','Cases',actNote('cases'))}${M.written?row('write','Written answers',wrNote()):''}${M.sheets?row('sheet','Worksheets',wsNote()):''}</div>
  <details class="tex"><summary>More practice</summary><div class="prt">${PARTS.slice(base(),base()+5).map((P,i)=>{const[d,k]=heldIn(base()+i);return`<a href="#part-${P.id}" style="background:${P.bg}"><b>${P.w.slice(0,-1)}</b><small>${isCleared(base()+i)?'Cleared, ':''}${d} of ${k} post-its</small></a>`}).join('')}</div>
  <div class="tls">${extra.map(([id,w])=>row(id,w,actNote(id))).join('')}</div></details>`}
 
@@ -707,6 +725,65 @@ function wrDone(w){const x=WR[w.n],L=SMA[mod].written,nx=L.find(y=>y!==w&&wrDue(
  <div class="wps">${x.miss.map(j=>`<div class="wp"><span>${w.k[j][0]}</span><small>${w.k[j][1]}</small></div>`).join('')}</div><div class="wbox y" style="margin:0 0 16px">${w.tip}</div>
  <div class="wft">${nx?'<button class="go" id="wn">Next question</button>':''}<button class="go alt" id="wa">All questions</button></div>`);
  if(nx)$('#wn').onclick=()=>wrPlan(nx);$('#wa').onclick=wrList}
+
+/* ---------- worksheets: fill in a table step by step, with its own number pad ----------
+   Saved under mg.ws: {worksheet id: {got, of: cells right first time and cells in all from the last full go, run: the go in progress
+   {i: step, v: {step: [[typed value for each column] for each row]}, first: {step: [cells right first time, cells]}, shown: steps where the answers were filled in}}} */
+const WS=store.get('ws',{}),wsSave=()=>store.set('ws',WS);
+const wsNote=()=>{const L=SMA[mod].sheets,x=L.length===1&&WS[L[0].id];return x?.of?`${L[0].t}: ${x.got} of ${x.of} right first time`:L.length===1?`${L[0].t} to fill in`:L.length+' to fill in'};
+const wsFmt=v=>{if(v===''||v==null)return'';const m=String(v)[0]==='-',[a,b]=String(v).replace('-','').split('.');return(m?'−':'')+a.replace(/\B(?=(\d{3})+$)/g,',')+(b!=null?'.'+b:'')};
+const wsGiven=(r,c)=>r.given===true||!!r.given?.includes(c);
+function wsList(){const L=SMA[mod].sheets;if(!L){location.replace('#study');return}wsOpen(L[0])}
+function wsOpen(w){const x=WS[w.id]??={},el=$('#sheet');if(x.run){x.run.i<w.steps.length?wsStep(w):wsAsk(w,0);return}
+ const all=w.steps.flatMap(s=>s.facts.filter(f=>!/minus key/.test(f)));
+ el.innerHTML=scr('var(--bl)',`<div class="hd"><span>Worksheet</span><span>${w.pg}</span></div><div class="qc"><p class="q">${w.t}</p><p class="sit" style="margin-top:12px">${w.s}</p></div><div style="padding:16px 16px 20px"><ul class="wfa">${all.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+ <div class="pan"><p>${w.steps.length} steps, then ${w.ask.length} questions. You'll see the facts again at each step.</p><button class="go" id="wsg">Start</button></div>`);
+ $('#wsg').onclick=()=>{x.run={i:0,v:{},first:{},shown:[]};wsSave();wsStep(w)}}
+function wsStep(w){const x=WS[w.id],R=x.run,S=w.steps[R.i],V=R.v[R.i]??=S.rows.map(r=>r.v.map((n,c)=>wsGiven(r,c)?String(n):''));
+ // the cells to fill, in the order you'd work them out
+ const cells=S.rows.flatMap((r,j)=>r.v.map((_,c)=>[j,c])).filter(([j,c])=>!wsGiven(S.rows[j],c));if(S.by==='col')cells.sort((a,b)=>a[1]-b[1]||a[0]-b[0]);
+ const num=v=>v===''||v==='-'||v==='.'?NaN:+v,state={};let at=null,shown=R.shown.includes(R.i),msg='';
+ // ok = right, fo = wrong, but worked out properly from an earlier mistake, no = wrong
+ const mark=([j,c])=>{const r=S.rows[j],n=num(V[j][c]);if(Math.abs(n-r.v[c])<.006)return'ok';const g=r.f?.(V.map(a=>a.map(num)),c);return Math.abs(n-g)<.006?'fo':'no'};
+ const isOk=([j,c])=>state[j+'_'+c]==='ok',done=()=>cells.every(isOk),empty=()=>cells.filter(([j,c])=>isNaN(num(V[j][c])));
+ $('#sheet').innerHTML=scr('var(--bl)',`<div class="hd"><span>${w.t}, step ${R.i+1} of ${w.steps.length}</span><span>${w.pg}</span></div><div class="qc"><p class="ask" style="margin-bottom:10px">${S.t}</p><ul class="wfa">${S.facts.map(f=>`<li>${f}</li>`).join('')}</ul></div>
+ <div class="wtb"><div class="wcs wh">${w.cols.map(c=>`<span>${c}</span>`).join('')}</div>${S.rows.map((r,j)=>`<div class="wr${r.sum?' sum':''}"><p class="lb">${r.l}</p><div class="wcs">${r.v.map((_,c)=>wsGiven(r,c)?`<span class="wc gv">${wsFmt(V[j][c])}</span>`:`<button class="wc" data-c="${j}_${c}"></button>`).join('')}</div><p class="wk" hidden></p></div>`).join('')}</div>
+ <div class="pan" id="wpad"></div>`);
+ const el=$('#sheet'),pad=$('#wpad'),btn=([j,c])=>el.querySelector(`[data-c="${j}_${c}"]`);
+ const paint=()=>{cells.forEach(k=>{const b=btn(k),[j,c]=k,s=state[j+'_'+c];b.className='wc'+(s?' '+s:'')+(at===k?' at':'');b.textContent=wsFmt(V[j][c]);b.setAttribute('aria-label',`${S.rows[j].l}, ${w.cols[c]}: ${wsFmt(V[j][c])||'empty'}${s?{ok:', right',no:', wrong',fo:', follows from an earlier mistake'}[s]:''}`)});
+  S.rows.forEach((r,j)=>{const p=el.querySelectorAll('.wr')[j].querySelector('.wk');p.hidden=!(shown&&r.w);p.textContent=r.w||''})};
+ const see=()=>{el.querySelector('.scr').style.setProperty('--ph',pad.offsetHeight+'px');if(at)btn(at).scrollIntoView({block:'nearest'})};
+ const nextKey=()=>{const k=pad.querySelector('.nx');if(k)k.textContent=empty().length?'Next':'Check'};
+ const keys=()=>{pad.innerHTML=`${msg?`<p aria-live="polite">${msg}</p>`:''}<div class="wky">${['1','2','3','del','4','5','6','neg','7','8','9','next','.','0','000'].map(k=>`<button data-k="${k}"${k==='next'?' class="nx"':''}${{del:' aria-label="Delete"',neg:' aria-label="Minus"'}[k]||''}>${{del:'<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#17171a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H8l-6-8z"/><path d="M12 7l6 6M18 7l-6 6"/></svg>',neg:'−',next:'Next'}[k]||k}</button>`).join('')}</div>${msg?'<button class="hm" data-k="show">Show me the working</button>':''}`;
+  pad.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>press(b.dataset.k));nextKey()};
+ const finish=()=>{at=null;const[g,n]=R.first[R.i];pad.innerHTML=`<p aria-live="polite">${shown?'Read how each row works, then carry on.':g===n?'All right first time.':'All right now.'} <span style="font-weight:500">You got ${g} of ${n} right first time.</span></p><button class="go" id="wsn">${R.i+1<w.steps.length?'Next step':'Two quick questions'}</button>`;paint();
+  $('#wsn').onclick=()=>{R.i++;wsSave();R.i<w.steps.length?wsStep(w):wsAsk(w,0)}};
+ const check=()=>{cells.forEach(k=>state[k.join('_')]=mark(k));const st=cells.map(k=>state[k.join('_')]),no=st.filter(s=>s==='no').length,fo=st.filter(s=>s==='fo').length;
+  R.first[R.i]??=[st.filter(s=>s!=='no').length,cells.length];wsSave();if(done())return finish();
+  msg=`${no?`${no} ${no===1?'cell is':'cells are'} wrong, in red.`:''}${fo?` ${fo} in yellow ${fo===1?'uses':'use'} the right method but ${fo===1?'follows':'follow'} from a mistake.`:''} Fix ${no+fo===1?'it':'them'} and check again.`;
+  at=cells.find(k=>!isOk(k));keys();paint();see()};
+ const show=()=>{shown=true;R.shown.push(R.i);cells.forEach(([j,c])=>{V[j][c]=String(S.rows[j].v[c]);state[j+'_'+c]='ok'});wsSave();finish()};
+ const press=k=>{if(!at||done()&&Object.keys(state).length)return;if(k==='show')return show();
+  if(k==='next'){const e=empty();if(!e.length)return check();const i=cells.indexOf(at);at=[...cells.slice(i+1),...cells.slice(0,i+1)].find(z=>e.includes(z))||e[0];paint();see();return}
+  const[j,c]=at;let v=state[j+'_'+c]&&k!=='del'?'':V[j][c];delete state[j+'_'+c]; // typing over a wrong number replaces it
+
+  if(k==='del')v=v.slice(0,-1);else if(k==='neg')v=v[0]==='-'?v.slice(1):'-'+v;else if(k==='.')v=v.includes('.')?v:(v.replace('-','')?v:v+'0')+'.';
+  else if((v+k).replace(/\D/g,'').length<=9)v=/^-?0$/.test(v)?v.replace('0',k==='000'?'0':k):k==='000'&&!v.replace('-','')?v+'0':v+k;
+  V[j][c]=v;wsSave();paint();nextKey()};
+ cells.forEach(k=>btn(k).onclick=()=>{if(isOk(k)||done()&&Object.keys(state).length)return;
+  // tapping a cell that was marked wrong clears it, ready to type
+  if(state[k.join('_')]){V[k[0]][k[1]]='';delete state[k.join('_')]}at=k;paint();nextKey();see()});
+ wsKey=press;
+ // coming back to a step that was already checked
+ if(R.first[R.i]){cells.forEach(k=>{if(mark(k)==='ok')state[k.join('_')]='ok'});if(done()){finish();return}}
+ at=empty()[0]||cells.find(k=>!isOk(k))||cells[0];keys();paint();see()}
+// a real keyboard works too
+let wsKey=null;addEventListener('keydown',e=>{if($('#sheet').hidden||!$('#wpad .wky')||e.metaKey||e.ctrlKey||e.target.closest?.('#bar'))return;const k={Backspace:'del','-':'neg',Enter:'next',Tab:'next'}[e.key]||(/^[0-9.]$/.test(e.key)?e.key:'');if(k){e.preventDefault();wsKey(k)}});
+function wsAsk(w,n){if(n>=w.ask.length)return wsDone(w);const[pg,ask,opts,why]=w.ask[n];
+ tapRun($('#sheet'),`<div class="hd"><span>${w.t}, question ${n+1} of ${w.ask.length}</span></div>`,'var(--bl)',{ask,opts,why,pg},()=>{},()=>wsAsk(w,n+1))}
+function wsDone(w){const x=WS[w.id],F=Object.values(x.run.first);x.got=F.reduce((a,f)=>a+f[0],0);x.of=F.reduce((a,f)=>a+f[1],0);
+ const L=w.steps.map((s,i)=>`<li>${s.t}: ${x.run.first[i][0]} of ${x.run.first[i][1]}</li>`).join('');delete x.run;wsSave();
+ $('#sheet').innerHTML=scr('var(--bl)',`<div class="qc"><p class="q">${x.got} of ${x.of}. <span>Cells right first time.</span></p><ul class="wfa" style="margin-top:14px">${L}</ul></div><div class="pan" style="margin-top:auto"><button class="go" id="wsr">Do it again</button><a class="go alt" href="#study">Back to study</a></div>`);$('#wsr').onclick=()=>wsOpen(w)}
 
 /* ---------- index ---------- */
 const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
