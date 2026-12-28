@@ -12,6 +12,7 @@ All six modules of Strategic Management Accounting are loaded. It opens on a tow
 - **Study page**: open it from a room. One yellow button picks the next step (a part's post-its, then its mini case study, then written answers, then cases), with post-its, cases and written answers below it. Single parts, mini case studies, sorting, drills and the BCG matrix are under **More practice**.
 - **Post-it deck**: flashcards in the same colour key as the paper post-its (yellow = definitions, pink = lists, green = exam moves, blue = section tabs).
 - **Mini case studies** (`boss` in the code): one longer scenario per part (30 in all) with 4 linked questions. Get 3 or more to mark the part Cleared. The first clear earns a free piece.
+- **Worksheets** (Module 3 so far): a case and a table to fill in step by step, with a built-in number pad. Each cell is checked. A total that follows correctly from an earlier mistake is marked yellow and counts as right.
 - **Written answers** (Module 1 so far): the book's own questions, reworded. Tap the points a good answer needs and avoid the traps, write or say the answer, then tick the points you covered. Questions with missed points come back in 1 to 3 days, full ones in 14.
 - **Cases**: 22 to 25 exam-style scenarios per module with four options each. Each answer explains why and gives the textbook page.
 - **Sort**: tap the steps of a process into order.
