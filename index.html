@@ -279,13 +279,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=24"></script>
-<script src="content/sma-2.js?v=24"></script>
-<script src="content/sma-3.js?v=24"></script>
-<script src="content/sma-4.js?v=24"></script>
-<script src="content/sma-5.js?v=24"></script>
-<script src="content/sma-6.js?v=24"></script>
-<script src="rooms.js?v=24"></script>
+<script src="content/sma-1.js?v=25"></script>
+<script src="content/sma-2.js?v=25"></script>
+<script src="content/sma-3.js?v=25"></script>
+<script src="content/sma-4.js?v=25"></script>
+<script src="content/sma-5.js?v=25"></script>
+<script src="content/sma-6.js?v=25"></script>
+<script src="rooms.js?v=25"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -308,7 +308,7 @@ const setMod=n=>{if(n!==mod){mod=n;store.set('mod',n)}},base=()=>(mod-1)*5,isCle
 const KIND={y:'Definitions',p:'Lists',g:'Exam moves'};
 
 /* ---------- the ways to practise a module ---------- */
-const ACTS=[['write','Written answers'],['cases','Cases'],['boss','Bosses'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
+const ACTS=[['write','Written answers'],['cases','Cases'],['boss','Mini case studies'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
 const actNote=id=>{const m=SMA[mod];return{write:m.written&&wrNote(),boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
 const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='write'||SMA[mod].written)&&(id!=='drills'||SMA[mod].drills.length));
 
@@ -518,12 +518,12 @@ function hub(){const n=streak(),B=Object.keys(PR.q).length,T=TR.list().length,go
 // Next step: part by part, its post-its and then its boss, then the written answers, then cases
 function toolNext(){const W=SMA[mod].written;if(W?.some(wrDue))return['#write','Redo a written answer',wrNote()];
  for(let g=base();g<base()+5;g++){if(isCleared(g))continue;const P=PARTS[g],w=P.w.slice(0,-1),[done,n]=heldIn(g);
-  return done<n?['#part-'+P.id,`${done?'Keep going with':'Start with'} ${w}`,`${n-done} post-it${n-done===1?'':'s'} to go`]:['#boss-'+P.id,`Beat the ${w} boss`,'4 questions on one case']}
+  return done<n?['#part-'+P.id,`${done?'Keep going with':'Start with'} ${w}`,`${n-done} post-it${n-done===1?'':'s'} to go`]:['#boss-'+P.id,`${w} mini case study`,'One story, 4 linked questions']}
  return W?.some(w=>!WR[w.n]?.of)?['#write','Write an answer',wrNote()]:['#cases','Practise cases',actNote('cases')]}
 function tools(){const M=SMA[mod],[h,t,n]=toolNext(),[done,all]=heldIn(null),row=(id,w,x)=>`<a href="#${id}"><b>${w}</b><small>${x}</small></a>`,extra=acts().filter(([id])=>!['write','cases','cards'].includes(id));
  $('#tools').innerHTML=`<h1>${M.name}</h1><a class="go tnx" href="${h}">${t}<small>${n}</small></a>
  <div class="tmn">${row('cards','Post-its',`${done} of ${all} learned`)}${row('cases','Cases',actNote('cases'))}${M.written?row('write','Written answers',wrNote()):''}</div>
- <details class="tex"><summary>More practice</summary><div class="prt">${PARTS.slice(base(),base()+5).map((P,i)=>{const[d,k]=heldIn(base()+i);return`<a href="#part-${P.id}" style="background:${P.bg}"><b>${P.w.slice(0,-1)}</b><small>${isCleared(base()+i)?'Boss beaten, ':''}${d} of ${k} post-its</small></a>`}).join('')}</div>
+ <details class="tex"><summary>More practice</summary><div class="prt">${PARTS.slice(base(),base()+5).map((P,i)=>{const[d,k]=heldIn(base()+i);return`<a href="#part-${P.id}" style="background:${P.bg}"><b>${P.w.slice(0,-1)}</b><small>${isCleared(base()+i)?'Cleared, ':''}${d} of ${k} post-its</small></a>`}).join('')}</div>
  <div class="tls">${extra.map(([id,w])=>row(id,w,actNote(id))).join('')}</div></details>`}
 
 /* ---------- more ---------- */
@@ -542,7 +542,7 @@ function cardShow(){cur=q[0];flipped=false;const c=ITEM[cur],P=PARTS[partOfId(cu
  $('#cards').innerHTML=scr(P.bg,`<div class="hd" style="color:${P.fg}"><span>${P.w} ${KIND[c[0]].slice(0,-1)}</span><span>p. ${c[1]}</span></div>
  <div class="chips">${Object.entries(KIND).map(([k,n])=>`<button data-k="${k}" aria-pressed="${!!filt[k]}">${n}</button>`).join('')}</div>
  <div class="card" id="card" role="button" tabindex="0" aria-label="Flip card" style="color:${P.fg}"><p class="face" id="face">${c[2]}</p><p class="tip" id="tip">Say it out loud, then tap to flip</p></div>
- <div class="pan"><p style="opacity:.7" id="cw">${(()=>{const[h,n]=heldIn(cardPart);return h+' of '+n+' held'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div id="rateBox"><button class="go" id="flipB">Show answer </button></div>${cardPart!=null?`<a class="go alt" href="#boss-${P.id}">Boss case: ${P.w.slice(0,-1)} </a>`:''}</div>`);
+ <div class="pan"><p style="opacity:.7" id="cw">${(()=>{const[h,n]=heldIn(cardPart);return h+' of '+n+' held'+(cardPart!=null?' in '+P.w.slice(0,-1):'')})()}</p><div id="rateBox"><button class="go" id="flipB">Show answer </button></div>${cardPart!=null?`<a class="go alt" href="#boss-${P.id}">Mini case study: ${P.w.slice(0,-1)}</a>`:''}</div>`);
  const flip=()=>{flipped=!flipped;$('#face').className=flipped?'face ans':'face';$('#face').textContent=flipped?c[3]:c[2];$('#tip').textContent=flipped?(c[4]||'Tap to flip back'):'Say it out loud, then tap to flip';if(flipped&&$('#flipB')){$('#rateBox').innerHTML=RATE;$('#cw').textContent='How close were you?';$('#rateBox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const r=+b.dataset.r;rate(cur,r);const x=q.shift();if(r===0)q.splice(Math.min(3,q.length),0,x);else q.push(x);cardShow()})}};
  $('#flipB').onclick=flip;
  $('#card').onclick=flip;$('#card').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
@@ -636,13 +636,13 @@ let bp=0,bq=0,bs=0;
 // the next part of this module whose boss isn't beaten yet, or -1
 const nextBoss=(not=-1)=>PARTS.findIndex((P,g)=>P.m===mod&&g!==not&&!isCleared(g));
 function bossStart(){bq=-1;bs=0;bossShow()}
-function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[bossKey(bp)],head=`<div class="hd" style="color:${P.fg}"><span>Boss case · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):Math.min(bq+1,B.q.length)+' / '+B.q.length}</span></div>`;
+function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[bossKey(bp)],head=`<div class="hd" style="color:${P.fg}"><span>Mini case study · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):Math.min(bq+1,B.q.length)+' / '+B.q.length}</span></div>`;
  if(bq<0){el.innerHTML=scr(P.bg,`${head}<div class="qc"><p class="q">${B.t}.</p><p class="sit" style="margin-top:14px">${B.s}</p></div>
   <div class="pan" style="margin-top:auto"><p>${B.q.length} linked questions. Get ${B.q.length-1} or more to clear ${P.w.slice(0,-1)}.</p><button class="go" id="bgo">Start </button></div>`);$('#bgo').onclick=()=>{bq=0;bossShow()};return}
  if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});const bk=bossKey(bp),first=win&&!(all[bk]>=need);if(first)RM.gift();if(all[bk]==null||bs>all[bk])all[bk]=bs;store.set('boss',all);
   const nx=nextBoss(bp);
   el.innerHTML=scr(P.bg,`${head}<div class="qc"><p class="q">${bs} of ${B.q.length}. <span>${win?P.w.slice(0,-1)+' cleared.':'Not cleared yet. You need '+need+'.'}</span></p></div>${first?'<p class="won">You earned a free piece for your rooms.</p>':''}
-  <div class="pan" style="margin-top:auto"><button class="go alt" id="bre">${win?'Play again':'Try again'} </button>${nx>=0?`<a class="go" href="#boss-${PARTS[nx].id}">Next boss: ${PARTS[nx].w.slice(0,-1)} </a>`:''}<a class="go alt" href="#study">Back to study </a></div>`);$('#bre').onclick=bossStart;return}
+  <div class="pan" style="margin-top:auto"><button class="go alt" id="bre">${win?'Play again':'Try again'} </button>${nx>=0?`<a class="go" href="#boss-${PARTS[nx].id}">Next: ${PARTS[nx].w.slice(0,-1)} </a>`:''}<a class="go alt" href="#study">Back to study </a></div>`);$('#bre').onclick=bossStart;return}
  const[pg,ask,opts,why]=B.q[bq];tapRun(el,head,P.bg,{sit:B.s,ask,opts,why,pg},r=>{if(r)bs++},()=>{bq++;bossShow()})}
 
 /* ---------- cases ---------- */
