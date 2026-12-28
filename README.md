@@ -12,6 +12,7 @@ All six modules of Strategic Management Accounting are loaded. It opens on a tow
 - **Study page**: open it from a room for that module's post-its, cases, bosses, sorting, drills and BCG matrix.
 - **Post-it deck**: flashcards in the same colour key as the paper post-its (yellow = definitions, pink = lists, green = exam moves, blue = section tabs).
 - **Boss cases**: one longer scenario per part (30 in all) with 4 linked questions. Get 3 or more to mark the part Cleared. The first clear earns a free piece.
+- **Written answers** (Module 1 so far): the book's own questions, reworded. Tap the points a good answer needs and avoid the traps, write or say the answer, then tick the points you covered. Questions with missed points come back in 1 to 3 days, full ones in 14.
 - **Cases**: 22 to 25 exam-style scenarios per module with four options each. Each answer explains why and gives the textbook page.
 - **Sort**: tap the steps of a process into order.
 - **BCG sorter** (Module 1): place products in the matrix, with the high-share-on-the-left trap built in.

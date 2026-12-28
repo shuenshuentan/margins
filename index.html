@@ -185,6 +185,32 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
   <ul class="ix" id="ix"></ul>
 </section>
 
+<!-- WRITTEN ANSWERS -->
+<style>
+#write{min-height:100dvh;background:#fff6e6;color:#17171a;display:flex;flex-direction:column;padding:calc(60px + env(safe-area-inset-top)) 12px 0}
+#write h1{margin:4px 4px 0;font-size:30px;font-weight:800;letter-spacing:-.045em;line-height:1.05}
+#write .wsub{margin:8px 4px 0;font-size:17px;line-height:1.35;color:#5c574c;font-weight:500}
+#write .wl{display:grid;gap:8px;margin:16px 0 24px}
+#write .wl button{display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:center;width:100%;text-align:left;background:#fff;color:#17171a;border-radius:20px;padding:14px 16px;min-height:72px}
+#write .wl b{font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.12}#write .wl small{grid-column:1;font-size:15px;font-weight:500;color:#5c574c}
+#write .wl em{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;font-size:20px;letter-spacing:-.03em}
+.wst{display:flex;gap:6px;margin:0 4px 14px;padding:0;list-style:none;font-size:15px;font-weight:700}.wst li{flex:1;border-top:6px solid #e8dcc4;border-radius:3px;padding-top:6px;color:#6b6558}.wst li.on{border-color:#17171a;color:#17171a}
+#write .wsc{margin:0 4px 10px;font-size:17px;line-height:1.38}#write .wq{margin:0 4px;font-size:23px;font-weight:800;letter-spacing:-.03em;line-height:1.14}
+#write .wps{display:grid;gap:8px;margin:16px 0}
+.wp{display:block;width:100%;min-height:54px;text-align:left;background:#fff;color:#17171a;border-radius:16px;padding:13px 15px;font-size:17px;font-weight:700;letter-spacing:-.01em;line-height:1.22}
+.wp small{display:block;margin-top:5px;font-size:15.5px;font-weight:500;letter-spacing:0;line-height:1.32}
+.wp[aria-pressed=true]{background:#17171a;color:#fff}.wp.ok,.wp.ok[aria-pressed=true]{background:#7fdcae;color:#04261a}.wp.ms{background:#fff;color:#17171a;box-shadow:inset 0 0 0 3px #1fbf75}.wp.no,.wp.no[aria-pressed=true]{background:#ffc9bd;color:#5a160b}.wp.no>span{text-decoration:line-through}
+.wp i{font-style:normal;display:block;font-size:14px;font-weight:800;letter-spacing:0;margin-bottom:2px}
+.wtk{display:grid!important;grid-template-columns:30px 1fr;gap:0 12px}.wtk::before{content:"";grid-row:1/3;width:28px;height:28px;border-radius:9px;box-shadow:inset 0 0 0 3px #17171a40}.wtk[aria-pressed=true]{background:#7fdcae;color:#04261a}.wtk[aria-pressed=true]::before{box-shadow:none;background:#04261a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 15l5 5 9-11'/%3E%3C/svg%3E")}
+#write textarea{display:block;width:100%;min-height:210px;margin:14px 0 0;padding:14px 16px;border:0;border-radius:18px;background:#fff;color:#17171a;font:inherit;font-size:18px;line-height:1.4;letter-spacing:0;resize:vertical}
+.wbox{background:#fff;border-radius:18px;padding:14px 16px;margin:14px 0 0;font-size:17px;line-height:1.4}.wbox p{margin:0 0 10px}.wbox p:last-child{margin:0}.wbox.y{background:#ffe9a3}
+.wbox summary{font-weight:800;font-size:18px;letter-spacing:-.02em;min-height:28px;cursor:pointer}.wbox[open] summary{margin-bottom:10px}.wbox ul{margin:0;padding-left:20px}.wbox li{margin:4px 0}
+.wmy{white-space:pre-wrap;overflow-wrap:anywhere}
+.wft{position:sticky;bottom:0;margin:auto -12px 0;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fff6e6}.wft .go{margin-top:0}.wft .go+.go{margin-top:8px}.wft .two{margin:0}
+.go:disabled{opacity:1;background:#e8dcc4;color:#5c574c}
+</style>
+<section id="write" class="view" hidden></section>
+
 </main>
 
 <!-- THE LOOK: shared by every screen. Bold flat colours, white answer cards and sheets, yellow main button -->
@@ -197,8 +223,8 @@ textarea.fld{min-height:96px;resize:vertical;border-radius:18px}
 #ctx{color:#17171a;font-weight:800;letter-spacing:-.03em}#ctx:empty{display:none}#ctx i{font-style:normal;font-weight:600;color:#5c574c}
 [data-v=hub] #ctx{font-size:30px;letter-spacing:-.055em;padding-left:6px}
 [data-v=rooms] #ctx{height:44px;display:flex;align-items:center;gap:6px;padding:0 16px;border-radius:22px;background:#fff}
-[data-v=tools] #ctx,[data-v=more] #ctx,[data-v=index] #ctx{flex:1;font-size:18px}
-html:is([data-v=tools],[data-v=more],[data-v=index]){--under:1}html:is([data-v=tools],[data-v=more],[data-v=index]) #bar{background:#fff6e6}html:is([data-v=tools],[data-v=more],[data-v=index]) main~section,html:is([data-v=tools],[data-v=more],[data-v=index]) #index{padding-top:calc(60px + env(safe-area-inset-top))!important}
+[data-v=tools] #ctx,[data-v=more] #ctx,[data-v=index] #ctx,[data-v=write] #ctx{flex:1;font-size:18px}
+html:is([data-v=tools],[data-v=more],[data-v=index],[data-v=write]){--under:1}html:is([data-v=tools],[data-v=more],[data-v=index],[data-v=write]) #bar{background:#fff6e6}html:is([data-v=tools],[data-v=more],[data-v=index]) main~section,html:is([data-v=tools],[data-v=more],[data-v=index]) #index{padding-top:calc(60px + env(safe-area-inset-top))!important}
 main{max-width:480px}
 .scr{color:#17171a}
 .scr .hd{font-size:16px;font-weight:700;letter-spacing:-.015em;opacity:1;align-items:center;gap:12px;flex:none;min-height:56px;margin-top:env(safe-area-inset-top);padding:0 16px 0 68px}.scr .hd span:last-child{flex:none}
@@ -245,13 +271,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=21"></script>
-<script src="content/sma-2.js?v=21"></script>
-<script src="content/sma-3.js?v=21"></script>
-<script src="content/sma-4.js?v=21"></script>
-<script src="content/sma-5.js?v=21"></script>
-<script src="content/sma-6.js?v=21"></script>
-<script src="rooms.js?v=21"></script>
+<script src="content/sma-1.js?v=22"></script>
+<script src="content/sma-2.js?v=22"></script>
+<script src="content/sma-3.js?v=22"></script>
+<script src="content/sma-4.js?v=22"></script>
+<script src="content/sma-5.js?v=22"></script>
+<script src="content/sma-6.js?v=22"></script>
+<script src="rooms.js?v=22"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -274,9 +300,9 @@ const setMod=n=>{if(n!==mod){mod=n;store.set('mod',n)}},base=()=>(mod-1)*5,isCle
 const KIND={y:'Definitions',p:'Lists',g:'Exam moves'};
 
 /* ---------- the ways to practise a module ---------- */
-const ACTS=[['cases','Cases'],['boss','Bosses'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
-const actNote=id=>{const m=SMA[mod];return{boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
-const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='drills'||SMA[mod].drills.length));
+const ACTS=[['write','Written answers'],['cases','Cases'],['boss','Bosses'],['cards','Post-its'],['order','Sort'],['drills','Drills'],['bcg','BCG']];
+const actNote=id=>{const m=SMA[mod];return{write:m.written&&wrNote(),boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
+const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='write'||SMA[mod].written)&&(id!=='drills'||SMA[mod].drills.length));
 
 /* ---------- rooms: get a case right, choose a piece ----------
    Each module has its own room, and its cases earn the pieces. The drawings and jobs are in rooms.js. Saved under mg.rooms: {have: {office: {wall: 0..}, ..} design chosen for each piece,
@@ -354,10 +380,10 @@ function next(){const m=[...ROOMS.keys()].map(i=>(now()+i)%6).find(i=>todo(i).le
 return{start,label,state,next,asked:()=>S.n,gift(){S.free++;save()}}})();
 
 /* ---------- routing ---------- */
-const VIEWS=['hub','rooms','tools','more','cards','cases','daily','boss','order','bcg','drills','index','remind'];
+const VIEWS=['hub','rooms','tools','more','cards','cases','daily','boss','order','bcg','drills','index','remind','write'];
 let cardPart=null;
 // the name shown at the top. Study screens show their own
-const CTX={hub:()=>'Margins',rooms:()=>RM.label(),tools:()=>'Module '+mod,more:()=>'More',index:()=>'Find a page'};
+const CTX={hub:()=>'Margins',rooms:()=>RM.label(),tools:()=>'Module '+mod,more:()=>'More',write:()=>'Written answers',index:()=>'Find a page'};
 // where the back button goes (study screens go back to the study page), and the button on the right
 const BACK={hub:null,rooms:'#home',daily:'#home',more:'#home',tools:'#room',index:'#more',remind:'#more'},NEXT={hub:['More','#more'],rooms:['Study','#study']};
 // the phone's status bar takes the colour at the top of the screen
@@ -368,10 +394,10 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   // the Home Screen icon opens ./#home. #tricky is the room with its tricky cases open
   const v={'':'hub',home:'hub',room:'rooms',rooms:'rooms',tricky:'rooms',study:'tools'}[h]||(VIEWS.includes(h)?h:'hub');
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
-  document.documentElement.classList.toggle('lock',!['tools','more','index'].includes(v));
+  document.documentElement.classList.toggle('lock',!['tools','more','index','write'].includes(v));
   document.documentElement.dataset.v=v;const b=v in BACK?BACK[v]:'#study',n=NEXT[v];$('#bk').hidden=!b;$('#fwd').hidden=!n;if(b)$('#bk').href=b;if(n)[$('#fwd').textContent,$('#fwd').href]=n;
   $('#ctx').innerHTML=CTX[v]?.()||'';tint(v==='hub'?'#bfe4ff':'#fff6e6');window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
-  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart})[v]();}
+  ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart,write:wrList})[v]();}
 addEventListener('hashchange',route);
 /* always open at the top: stop the browser restoring an old scroll spot or jumping to the #home section (which hides the title under the bar) */
 if('scrollRestoration' in history)history.scrollRestoration='manual';
@@ -621,6 +647,47 @@ function drillShow(){if(di>=DRILLS.length){const b=store.get(bestKey(),0);if(sco
   const r=Math.abs(x-a)<.006||(dp>0&&Math.abs(x-a)<=.5/10**dp);if(r)score++;$('#dc').disabled=true;
   $('#dw').innerHTML=`<b>${r?'Right.':'Not this time.'}</b> ${DRILLS[di][3]}`;$('#dw').insertAdjacentHTML('afterend','<button class="go" id="dn">Next </button>');$('#dn').onclick=()=>{di++;drillShow()}};
  $('#dc').onclick=go;$('#da').onkeydown=e=>{if(e.key==='Enter'&&!$('#dc').disabled)go()}}
+
+/* ---------- written answers: plan the points, write, then mark it yourself ----------
+   Saved under mg.wr: {question number: {got: points covered last time, of: points there are, miss: [positions missed], d: day it's due again, txt: the last answer typed}} */
+const WR=store.get('wr',{}),wrSave=()=>store.set('wr',WR),wrDue=w=>WR[w.n]?.d<=today();
+const wrEsc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;'),wrN=(n,w)=>n+' '+w+(n===1?'':'s');
+const wrNote=()=>{const L=SMA[mod].written,n=L.filter(w=>WR[w.n]?.of).length,d=L.filter(wrDue).length;return d?wrN(d,'question')+' due again':n?`${n} of ${L.length} tried`:L.length+' exam-style questions'};
+const wrWhen=w=>{const x=WR[w.n],n=x.d-today();return n<=0?'Due again today':`Back ${n===1?'tomorrow':'in '+n+' days'}`};
+const wrSteps=i=>`<ol class="wst">${['Plan','Write','Mark'].map((t,j)=>`<li class="${j<=i?'on':''}"${j===i?' aria-current="step"':''}>${t}</li>`).join('')}</ol>`;
+const wrTop=(w,i)=>`${wrSteps(i)}${w.s?`<p class="wsc">${w.s}</p>`:''}<p class="wq">${w.q}</p>`;
+// inside a question the back button goes to the list, and from the list to the study page
+let wrIn=false;const wrPut=(h,list)=>{wrIn=!list;$('#write').innerHTML=h;window.scrollTo(0,0)};
+$('#bk').addEventListener('click',e=>{if(wrIn&&!$('#write').hidden){e.preventDefault();wrList()}});
+function wrList(){const L=SMA[mod].written;if(!L){location.replace('#study');return}
+ wrPut(`<h1>Module ${mod} written answers</h1><p class="wsub">Plan the points, write a short answer, then mark it against the key points.</p>
+ <div class="wl">${[...L].sort((a,b)=>wrDue(b)-wrDue(a)).map(w=>{const x=WR[w.n];return`<button data-n="${w.n}"><b>${w.t}</b><small>Question ${w.n}, ${w.pg}${x?.of?'. '+wrWhen(w):''}</small>${x?.of?`<em>${x.got}/${x.of}</em>`:''}</button>`}).join('')}</div>`,true);
+ $('#write').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>wrPlan(L.find(w=>w.n===b.dataset.n)))}
+// step 1: pick the points a good answer needs. The rest are traps
+function wrPlan(w){const N=w.k.length,o=[...w.k.map((p,i)=>({p,i,k:true})),...w.x.map(p=>({p,k:false}))].sort(()=>Math.random()-.5),on=new Set();
+ wrPut(`${wrTop(w,0)}<p class="wsub">Tap the ${N} points you would use. The others are traps.</p><div class="wps">${o.map(({p},j)=>`<button class="wp" data-j="${j}" aria-pressed="false"><span>${p[0]}</span></button>`).join('')}</div><div class="wft"><button class="go" id="wc" disabled>Pick ${N} points</button></div>`);
+ const B=[...$('#write').querySelectorAll('.wp')],c=$('#wc');
+ B.forEach((b,j)=>b.onclick=()=>{if(on.has(j))on.delete(j);else if(on.size<N)on.add(j);else return;b.setAttribute('aria-pressed',on.has(j));c.disabled=on.size<N;c.textContent=on.size<N?(on.size?`Pick ${N-on.size} more`:`Pick ${N} points`):'Check my plan'});
+ c.onclick=()=>{let ok=0;B.forEach((b,j)=>{const{p,k}=o[j],h=on.has(j);b.disabled=true;if(k&&h)ok++;b.classList.add(...(k?[h?'ok':'ms']:h?['no']:['un']));if(k||h)b.innerHTML=`${k&&!h?'<i>You missed this</i>':''}<span>${p[0]}</span><small>${p[1]}</small>`;else b.hidden=true});
+  $('#write .wsub').innerHTML=`<b style="color:#17171a">${ok} of ${N} points found.</b>${ok<N?' Read the ones you missed before you write.':' That is a full plan.'}`;
+  $('#write .wft').innerHTML='<div class="two"><button id="ws">Say it instead</button><button class="k" id="ww">Write it</button></div>';
+  $('#ww').onclick=()=>wrWrite(w);$('#ws').onclick=()=>wrWrite(w,true);window.scrollTo(0,0)}}
+// step 2: the plan is hidden, so the points come from memory. say = out loud, nothing to type. The draft is kept if the app closes
+function wrWrite(w,say){wrPut(`${wrTop(w,1)}<div class="wbox y">${say?'Say your whole answer out loud. ':''}${w.tip}</div>${say?'':'<textarea id="wt" aria-label="Your answer" placeholder="Type here, or tap the microphone on your keyboard and say it"></textarea>'}<details class="wbox" style="margin-bottom:16px"><summary>Peek at the points</summary><ul>${w.k.map(p=>`<li>${p[0]}</li>`).join('')}</ul></details><div class="wft"><button class="go" id="wm">Mark my answer</button></div>`);
+ if(say){$('#wm').onclick=()=>wrMark(w,'');return}
+ const t=$('#wt');t.value=WR[w.n]?.draft||'';t.oninput=()=>{(WR[w.n]??={}).draft=t.value;wrSave()};$('#wm').onclick=()=>wrMark(w,t.value.trim())}
+// step 3: tick what the answer covered
+function wrMark(w,txt){const N=w.k.length,on=new Set();
+ wrPut(`${wrSteps(2)}<p class="wq">Which points did you cover?</p>${txt?`<div class="wbox"><p class="wmy">${wrEsc(txt)}</p></div>`:`<p class="wsub">${w.s?w.s+' ':''}${w.q}</p>`}
+ <div class="wps">${w.k.map((p,j)=>`<button class="wp wtk" data-j="${j}" aria-pressed="false"><span>${p[0]}</span><small>${p[1]}</small></button>`).join('')}</div>
+ <details class="wbox" style="margin:0 0 16px"><summary>See an example answer</summary>${w.a.map(p=>`<p>${p}</p>`).join('')}<p style="color:#5c574c">This is a short version in plain words. The book's suggested answer is on ${w.ans}.</p></details><div class="wft"><button class="go" id="wd">I covered none of them</button></div>`);
+ const d=$('#wd');$('#write').querySelectorAll('.wtk').forEach((b,j)=>b.onclick=()=>{on.has(j)?on.delete(j):on.add(j);b.setAttribute('aria-pressed',on.has(j));d.textContent=on.size?`Save ${on.size} of ${N}`:'I covered none of them'});
+ d.onclick=()=>{const miss=w.k.map((_,j)=>j).filter(j=>!on.has(j));WR[w.n]={got:on.size,of:N,miss,d:today()+(miss.length?miss.length*2>N?1:3:14),...(txt?{txt}:{})};wrSave();wrDone(w)}}
+function wrDone(w){const x=WR[w.n],L=SMA[mod].written,nx=L.find(y=>y!==w&&wrDue(y))||L.find(y=>!WR[y.n]?.of);
+ wrPut(`<h1>${x.got} of ${x.of} points covered</h1><p class="wsub">${x.miss.length?`This question comes back ${x.d-today()===1?'tomorrow':'in '+(x.d-today())+' days'}. Work on ${x.miss.length===1?'this point':'these points'} first.`:'You covered everything. It comes back in 14 days to check it stuck.'}</p>
+ <div class="wps">${x.miss.map(j=>`<div class="wp"><span>${w.k[j][0]}</span><small>${w.k[j][1]}</small></div>`).join('')}</div><div class="wbox y" style="margin:0 0 16px">${w.tip}</div>
+ <div class="wft">${nx?'<button class="go" id="wn">Next question</button>':''}<button class="go alt" id="wa">All questions</button></div>`);
+ if(nx)$('#wn').onclick=()=>wrPlan(nx);$('#wa').onclick=wrList}
 
 /* ---------- index ---------- */
 const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
