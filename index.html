@@ -261,7 +261,10 @@ main{max-width:480px}
 /* the study page of one module */
 #tools{background:#fff6e6;color:#17171a;min-height:100dvh;padding:18px 12px calc(24px + env(safe-area-inset-bottom))}
 #tools h1{margin:0 4px;font-size:34px;font-weight:800;letter-spacing:-.045em;line-height:1.03}#tools h2{margin:22px 4px 9px;font-size:18px;font-weight:800;letter-spacing:-.02em}
-.prt{display:grid;gap:8px;margin-top:16px}.prt a{border-radius:20px;padding:13px 16px;min-height:66px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;color:#17171a}.prt b{font-size:25px;font-weight:800;letter-spacing:-.04em;line-height:1}.prt small{font-size:15px;font-weight:600;text-align:right;line-height:1.2}.prt i{grid-column:1/3;height:8px;border-radius:4px;background:#17171a26;overflow:hidden}.prt i::before{content:"";display:block;height:100%;width:var(--n);background:#17171a;border-radius:4px}
+.prt{display:grid;gap:8px;margin-top:16px}.prt a{border-radius:20px;padding:13px 16px;min-height:66px;display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px;color:#17171a}.prt b{font-size:25px;font-weight:800;letter-spacing:-.04em;line-height:1}.prt small{font-size:15px;font-weight:600;text-align:right;line-height:1.2}
+.tnx{flex-direction:column;line-height:1.12;margin:18px 0 22px;min-height:84px;font-size:25px}.tnx small{font-size:16px;font-weight:600;letter-spacing:-.01em;margin-top:3px}
+.tmn{display:grid;gap:8px}.tmn a{border-radius:20px;background:#fff;padding:16px;min-height:78px;display:flex;flex-direction:column;justify-content:center;gap:4px}.tmn b{font-size:23px;font-weight:800;letter-spacing:-.035em;line-height:1.05}.tmn small{font-size:16px;font-weight:500;color:#4a4a55}
+.tex{margin-top:14px}.tex summary{min-height:52px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700;color:#5c574c;cursor:pointer;list-style:none}.tex summary::-webkit-details-marker{display:none}.tex summary::after{content:"";width:9px;height:9px;margin:-4px 0 0 10px;border:solid;border-width:0 3px 3px 0;transform:rotate(45deg)}.tex[open] summary::after{transform:rotate(225deg);margin-top:5px}.tex .prt{margin:4px 0 8px}
 .tls{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tls a{border-radius:20px;background:#fff;padding:14px 16px;min-height:88px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.tls b{font-size:22px;font-weight:800;letter-spacing:-.035em;line-height:1.05}.tls small{font-size:15px;font-weight:500;line-height:1.2;color:#4a4a55}
 .mor{display:grid;gap:8px}.mor a{border-radius:20px;background:#fff;color:#17171a;padding:15px 16px;font-size:20px;font-weight:800;letter-spacing:-.03em;line-height:1.15}.mor small{display:block;font-size:15px;font-weight:500;letter-spacing:0;color:#4a4a55;margin-top:3px}
 @media(max-height:680px){#sky{padding-top:24px}#gnd{padding-top:8px}.hrow a{min-height:50px}.hrow small{font-size:13px}}
@@ -271,13 +274,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=22"></script>
-<script src="content/sma-2.js?v=22"></script>
-<script src="content/sma-3.js?v=22"></script>
-<script src="content/sma-4.js?v=22"></script>
-<script src="content/sma-5.js?v=22"></script>
-<script src="content/sma-6.js?v=22"></script>
-<script src="rooms.js?v=22"></script>
+<script src="content/sma-1.js?v=23"></script>
+<script src="content/sma-2.js?v=23"></script>
+<script src="content/sma-3.js?v=23"></script>
+<script src="content/sma-4.js?v=23"></script>
+<script src="content/sma-5.js?v=23"></script>
+<script src="content/sma-6.js?v=23"></script>
+<script src="rooms.js?v=23"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -502,9 +505,17 @@ function hub(){const n=streak(),B=Object.keys(PR.q).length,T=TR.list().length,go
  $('#hub').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>setMod(+b.dataset.m))}
 
 /* ---------- the study page of one module ---------- */
-function tools(){const M=SMA[mod];
- $('#tools').innerHTML=`<h1>${M.name}</h1><div class="prt">${PARTS.slice(base(),base()+5).map((P,i)=>{const[done,n]=heldIn(base()+i);return`<a href="#part-${P.id}" style="background:${P.bg}"><b>${P.w.slice(0,-1)}</b><small>${isCleared(base()+i)?'Boss beaten, ':''}${done} of ${n} post-its</small><i style="--n:${done/n*100}%"></i></a>`}).join('')}</div>
- <h2>Practise the whole module</h2><div class="tls">${acts().map(([id,w])=>`<a href="#${id}"><b>${w}</b><small>${actNote(id)}</small></a>`).join('')}</div>`}
+// one suggested next step, three main ways to study, and the rest folded away.
+// Next step: part by part, its post-its and then its boss, then the written answers, then cases
+function toolNext(){const W=SMA[mod].written;if(W?.some(wrDue))return['#write','Redo a written answer',wrNote()];
+ for(let g=base();g<base()+5;g++){if(isCleared(g))continue;const P=PARTS[g],w=P.w.slice(0,-1),[done,n]=heldIn(g);
+  return done<n?['#part-'+P.id,`${done?'Keep going with':'Start with'} ${w}`,`${n-done} post-it${n-done===1?'':'s'} to go`]:['#boss-'+P.id,`Beat the ${w} boss`,'4 questions on one case']}
+ return W?.some(w=>!WR[w.n]?.of)?['#write','Write an answer',wrNote()]:['#cases','Practise cases',actNote('cases')]}
+function tools(){const M=SMA[mod],[h,t,n]=toolNext(),[done,all]=heldIn(null),row=(id,w,x)=>`<a href="#${id}"><b>${w}</b><small>${x}</small></a>`,extra=acts().filter(([id])=>!['write','cases','cards'].includes(id));
+ $('#tools').innerHTML=`<h1>${M.name}</h1><a class="go tnx" href="${h}">${t}<small>${n}</small></a>
+ <div class="tmn">${row('cards','Post-its',`${done} of ${all} learned`)}${row('cases','Cases',actNote('cases'))}${M.written?row('write','Written answers',wrNote()):''}</div>
+ <details class="tex"><summary>More practice</summary><div class="prt">${PARTS.slice(base(),base()+5).map((P,i)=>{const[d,k]=heldIn(base()+i);return`<a href="#part-${P.id}" style="background:${P.bg}"><b>${P.w.slice(0,-1)}</b><small>${isCleared(base()+i)?'Boss beaten, ':''}${d} of ${k} post-its</small></a>`}).join('')}</div>
+ <div class="tls">${extra.map(([id,w])=>row(id,w,actNote(id))).join('')}</div></details>`}
 
 /* ---------- more ---------- */
 function more(){
