@@ -296,13 +296,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=26"></script>
-<script src="content/sma-2.js?v=26"></script>
-<script src="content/sma-3.js?v=26"></script>
-<script src="content/sma-4.js?v=26"></script>
-<script src="content/sma-5.js?v=26"></script>
-<script src="content/sma-6.js?v=26"></script>
-<script src="rooms.js?v=26"></script>
+<script src="content/sma-1.js?v=27"></script>
+<script src="content/sma-2.js?v=27"></script>
+<script src="content/sma-3.js?v=27"></script>
+<script src="content/sma-4.js?v=27"></script>
+<script src="content/sma-5.js?v=27"></script>
+<script src="content/sma-6.js?v=27"></script>
+<script src="rooms.js?v=27"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -329,10 +329,13 @@ const ACTS=[['write','Written answers'],['sheet','Worksheets'],['cases','Cases']
 const actNote=id=>{const m=SMA[mod];return{write:m.written&&wrNote(),sheet:m.sheets&&wsNote(),boss:PARTS.slice(base(),base()+5).filter((x,i)=>isCleared(base()+i)).length+' of 5 parts cleared',cases:m.cases.length+' exam-style scenarios',drills:m.drills.length+' to work out',bcg:'Place the products',order:m.seqs.length+' to put in order',cards:'All '+m.cards.length+', every part'}[id]};
 const acts=()=>ACTS.filter(([id])=>(id!=='bcg'||SMA[mod].prods)&&(id!=='write'||SMA[mod].written)&&(id!=='sheet'||SMA[mod].sheets)&&(id!=='drills'||SMA[mod].drills.length));
 
-/* ---------- rooms: get a case right, choose a piece ----------
-   Each module has its own room, and its cases earn the pieces. The drawings and jobs are in rooms.js. Saved under mg.rooms: {have: {office: {wall: 0..}, ..} design chosen for each piece,
-   ed: {office: {k, v}, ..} piece being chosen in each room, free: pieces earned from practice and boss cases, n: cases asked, ok: cases right, rep: the last case was a repeat}.
+/* ---------- rooms: answer an exam-style question, choose a piece ----------
+   Each module has its own room. Its pieces are earned with a mix of cases, mini case studies, written answers and worksheets. The drawings and jobs are in rooms.js. Saved under mg.rooms: {have: {office: {wall: 0..}, ..} design chosen for each piece,
+   ed: {office: {k, v}, ..} piece being chosen in each room, free: pieces earned from practice and boss cases, n: cases asked, ok: cases right, rep: the last case was a repeat,
+   job: {r: room, k: piece, t: write, sheet or boss} the longer question that was started for a piece}.
    The first piece in a room is free, so the first thing you do is design. Answers also go into the spaced review, like every other case. */
+// a longer question opened from a room: fromRoom sends the back button there, wrPick is the written question to open
+let fromRoom=false,wrPick=null;
 const RM=(()=>{
 const{ROOMS,at,svg,scene,look}=DECOR,calm=matchMedia('(prefers-reduced-motion:reduce)').matches,all=s=>[...document.querySelectorAll('#rooms '+s)],buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
 const S={have:{},ed:{},free:0,n:0,ok:0,rep:0,...store.get('rooms',{})},save=()=>store.set('rooms',S);
@@ -353,7 +356,7 @@ function place(){const p=$('#rpic');if(!p.clientWidth)return;all('[data-h]').for
 addEventListener('resize',place);
 function foot(T){const n=items().length,nx=[...ROOMS.keys()].map(i=>(now()+1+i)%6).find(i=>count(i)<items(i).length)??-1,p=$('#rpan');
  if(slide){p.innerHTML='<button class="rbig y">Done</button>';p.firstChild.onclick=()=>{slide=false;draw()};return}
- p.innerHTML=`<div class="rdots" role="img" aria-label="${n-T.length} of ${n} pieces done">${items().map((_,i)=>`<i class="${i<n-T.length?'on':''}"></i>`).join('')}</div>`+(T.length?`<button class="rbig y" data-a="next">${T[0].n}<small>${S.free?`Use a free piece, you have ${S.free}`:'Get a case right to choose the design'}</small></button>`:`<button class="rbig v" data-a="ba">See before and after</button><button class="rbig y" data-a="room">${nx<0?'Back to home':'Go to '+low(ROOMS[nx].n)}</button><button class="hm" data-a="redo">Do this room again</button>`);
+ p.innerHTML=`<div class="rdots" role="img" aria-label="${n-T.length} of ${n} pieces done">${items().map((_,i)=>`<i class="${i<n-T.length?'on':''}"></i>`).join('')}</div>`+(T.length?`<button class="rbig y" data-a="next">${T[0].n}<small>${S.free&&task(T[0])[0]==='case'?`Use a free piece, you have ${S.free}`:task(T[0])[4]}</small></button>`:`<button class="rbig v" data-a="ba">See before and after</button><button class="rbig y" data-a="room">${nx<0?'Back to home':'Go to '+low(ROOMS[nx].n)}</button><button class="hm" data-a="redo">Do this room again</button>`);
  const on={next:()=>earn(T[0]),ba:()=>{slide=true;wx=.5;draw()},room:()=>nx<0?location.hash='#home':enter(nx),redo};p.querySelectorAll('[data-a]').forEach(b=>b.onclick=on[b.dataset.a])}
 function enter(r){setMod(r+1);start()}
 /* choosing a design */
@@ -394,7 +397,23 @@ function quiz(id,job,after){const[pg,sit,ask,opts,why]=ITEM[id],x=TR.all()[id],h
   p.querySelectorAll('[data-a]').forEach((z,k)=>z.onclick=acts[k][2]);if(hard||now)$('#rsheet .rjob').lastElementChild.outerHTML=pips(y?y.r:3,3);
   if(!ok&&right.getBoundingClientRect().bottom>p.getBoundingClientRect().top+8)p.querySelector('span').hidden=false})}
 const won=i=>{S.ed[rid()]={k:i.k,v:0};save();return()=>{shut();design(i,1)}};
-function earn(i){if(S.free){S.free--;design(i,1);return}quiz(pick(),i.n,ok=>ok?[['Choose the design','y',won(i)]]:[['Try another case','',()=>earn(i)],['Back to the room','gy',back]])}
+// what a piece asks for, by its place in the room. The first is free. A module without written answers or worksheets, or with
+// all of them done, gives a mini case study there, and then a case: [kind, its link, what it is, what to do, small print for the button]
+const MIX_=['','case','boss','case','write','case','boss','write','case','boss'];
+function task(i){let t=MIX_[items().indexOf(i)]||'case';const M=SMA[mod];
+ if(t==='write'){const w=M.written?.find(wrDue)||M.written?.find(w=>!WR[w.n]?.of);if(w)return['write','#write','Written answer: '+low(w.t),'Plan it, write or say it, then mark it. Finish to choose the design.','Finish a written answer to choose the design',w];
+  const x=M.sheets?.find(x=>!WS[x.id]?.of);if(x)return['sheet','#sheet','Worksheet: '+low(x.t),'Fill in the table. Finish to choose the design.','Finish a worksheet to choose the design'];t='boss'}
+ if(t==='boss'){const g=nextBoss();if(g>=0)return['boss','#boss-'+PARTS[g].id,'Mini case study: '+low(PARTS[g].w.slice(0,-1)),'One story with 4 linked questions. Get 3 or more to choose the design.','Clear a mini case study to choose the design']}
+ return['case','','','','Get a case right to choose the design']}
+function earn(i){const[t,h,name,how,,w]=task(i);if(t==='case'){if(S.free)free(i);else quick(i);return}
+ sheet(`<h2>${i.n}</h2><p><b>${name}</b></p><p style="margin-top:4px">${how}</p><button class="rbig y" data-a="go" style="margin-top:14px">Start</button><button class="rbig gy" data-a="alt">${S.free?`Use a free piece, you have ${S.free}`:'Do a quick case instead'}</button><button class="hm" data-a="x">Not now</button>`,
+  {x:shut,alt:()=>{shut();S.free?free(i):quick(i)},go:()=>{S.job={r:rid(),k:i.k,t};save();shut();fromRoom=true;wrPick=w||null;location.hash=h}})}
+const free=i=>{S.free--;design(i,1)};
+// a longer question is finished. It hands over the piece it was started for, or else a free piece the first time. Returns [button, message]
+function prize(t,first){const j=S.job,r=j&&ROOMS.findIndex(x=>x.id===j.r);
+ if(j?.t===t&&r===now()){delete S.job;if(have(r)[j.k]==null&&!S.ed[j.r]){S.ed[j.r]={k:j.k,v:0};save();return['<a class="go" href="#room">Choose the design</a>','']}first=true}
+ if(!first)return['',''];S.free++;save();return['','<p class="won">You earned a free piece for your rooms.</p>']}
+function quick(i){quiz(pick(),i.n,ok=>ok?[['Choose the design','y',won(i)]]:[['Try another case','',()=>quick(i)],['Back to the room','gy',back]])}
 // goes round the tricky cases until each has been right once. Finishing earns the next piece
 function drill(q){const[id,...rest]=q,i=todo()[0];
  quiz(id,`${q.length} to go`,ok=>{const left=ok?rest:[...rest,id];return left.length?[['Next','y',()=>drill(left)],['Stop here','gy',back]]:i?[[`Done. ${i.n}`,'y',won(i)]]:[['Done','y',back]]})}
@@ -406,7 +425,7 @@ function start(tricky){shut();slide=false;const e=S.ed[rid()];if(e&&!item(e.k))d
 // for the home page: how far a room is, and what to do next in the module being studied
 const state=r=>[count(r),items(r).length];
 function next(){const m=[...ROOMS.keys()].map(i=>(now()+i)%6).find(i=>todo(i).length)??now(),T=todo(m),c=count(m),nm=ROOMS[m].n;return[!T.length?'See '+low(nm):!c?'Start '+low(nm):T[0].n,`Module ${m+1}: ${!T.length?'finished':S.free&&c?`${S.free} free piece${S.free>1?'s':''} to use`:`${T.length} piece${T.length>1?'s':''} to go`}`,m+1]}
-return{start,label,state,next,asked:()=>S.n,gift(){S.free++;save()}}})();
+return{start,label,state,next,prize,asked:()=>S.n,gift(){S.free++;save()}}})();
 
 /* ---------- routing ---------- */
 const VIEWS=['hub','rooms','tools','more','cards','cases','daily','boss','order','bcg','drills','index','remind','write','sheet'];
@@ -424,7 +443,7 @@ function route(){let h=location.hash.slice(1);cardPart=null;
   const v={'':'hub',home:'hub',room:'rooms',rooms:'rooms',tricky:'rooms',study:'tools'}[h]||(VIEWS.includes(h)?h:'hub');
   VIEWS.forEach(x=>$('#'+x).hidden=x!==v);
   document.documentElement.classList.toggle('lock',!['tools','more','index','write'].includes(v));
-  document.documentElement.dataset.v=v;const b=v in BACK?BACK[v]:'#study',n=NEXT[v];$('#bk').hidden=!b;$('#fwd').hidden=!n;if(b)$('#bk').href=b;if(n)[$('#fwd').textContent,$('#fwd').href]=n;
+  document.documentElement.dataset.v=v;if(['hub','rooms','tools','more'].includes(v))fromRoom=false;const b=fromRoom?'#room':v in BACK?BACK[v]:'#study',n=NEXT[v];$('#bk').hidden=!b;$('#fwd').hidden=!n;if(b)$('#bk').href=b;if(n)[$('#fwd').textContent,$('#fwd').href]=n;
   $('#ctx').innerHTML=CTX[v]?.()||'';tint(v==='hub'?'#bfe4ff':'#fff6e6');window.scrollTo(0,0);requestAnimationFrame(()=>window.scrollTo(0,0));
   ({hub,rooms:()=>RM.start(h==='tricky'),tools,more,cards:cardStart,cases:caseStart,daily:pracShow,boss:bossStart,order:ordStart,bcg:bcgStart,drills:drillStart,index:ixRender,remind:remStart,write:wrList,sheet:wsList})[v]();}
 addEventListener('hashchange',route);
@@ -657,10 +676,10 @@ function bossStart(){bq=-1;bs=0;bossShow()}
 function bossShow(){const B=BOSSES[bp],P=PARTS[bp],el=$('#boss'),best=store.get('boss',{})[bossKey(bp)],head=`<div class="hd" style="color:${P.fg}"><span>Mini case study · ${P.w.slice(0,-1)}</span><span>${bq<0?(best!=null?'best '+best+'/'+B.q.length:P.pp):Math.min(bq+1,B.q.length)+' / '+B.q.length}</span></div>`;
  if(bq<0){el.innerHTML=scr(P.bg,`${head}<div class="qc"><p class="q">${B.t}.</p><p class="sit" style="margin-top:14px">${B.s}</p></div>
   <div class="pan" style="margin-top:auto"><p>${B.q.length} linked questions. Get ${B.q.length-1} or more to clear ${P.w.slice(0,-1)}.</p><button class="go" id="bgo">Start </button></div>`);$('#bgo').onclick=()=>{bq=0;bossShow()};return}
- if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});const bk=bossKey(bp),first=win&&!(all[bk]>=need);if(first)RM.gift();if(all[bk]==null||bs>all[bk])all[bk]=bs;store.set('boss',all);
+ if(bq>=B.q.length){const need=B.q.length-1,win=bs>=need,all=store.get('boss',{});const bk=bossKey(bp),first=win&&!(all[bk]>=need);const[pb,pm]=win?RM.prize('boss',first):['',''];if(all[bk]==null||bs>all[bk])all[bk]=bs;store.set('boss',all);
   const nx=nextBoss(bp);
-  el.innerHTML=scr(P.bg,`${head}<div class="qc"><p class="q">${bs} of ${B.q.length}. <span>${win?P.w.slice(0,-1)+' cleared.':'Not cleared yet. You need '+need+'.'}</span></p></div>${first?'<p class="won">You earned a free piece for your rooms.</p>':''}
-  <div class="pan" style="margin-top:auto"><button class="go alt" id="bre">${win?'Play again':'Try again'} </button>${nx>=0?`<a class="go" href="#boss-${PARTS[nx].id}">Next: ${PARTS[nx].w.slice(0,-1)} </a>`:''}<a class="go alt" href="#study">Back to study </a></div>`);$('#bre').onclick=bossStart;return}
+  el.innerHTML=scr(P.bg,`${head}<div class="qc"><p class="q">${bs} of ${B.q.length}. <span>${win?P.w.slice(0,-1)+' cleared.':'Not cleared yet. You need '+need+'.'}</span></p></div>${pm}
+  <div class="pan" style="margin-top:auto">${pb}<button class="go${win?' alt':''}" id="bre">${win?'Do it again':'Try again'}</button>${nx>=0&&!fromRoom?`<a class="go" href="#boss-${PARTS[nx].id}">Next: ${PARTS[nx].w.slice(0,-1)} </a>`:''}${pb?'':`<a class="go alt" href="${fromRoom?'#room':'#study'}">Back to ${fromRoom?'the room':'study'}</a>`}</div>`);$('#bre').onclick=bossStart;return}
  const[pg,ask,opts,why]=B.q[bq];tapRun(el,head,P.bg,{sit:B.s,ask,opts,why,pg},r=>{if(r)bs++},()=>{bq++;bossShow()})}
 
 /* ---------- cases ---------- */
@@ -695,8 +714,9 @@ const wrSteps=i=>`<ol class="wst">${['Plan','Write','Mark'].map((t,j)=>`<li clas
 const wrTop=(w,i)=>`${wrSteps(i)}${w.s?`<p class="wsc">${w.s}</p>`:''}<p class="wq">${w.q}</p>`;
 // inside a question the back button goes to the list, and from the list to the study page
 let wrIn=false;const wrPut=(h,list)=>{wrIn=!list;$('#write').innerHTML=h;window.scrollTo(0,0)};
-$('#bk').addEventListener('click',e=>{if(wrIn&&!$('#write').hidden){e.preventDefault();wrList()}});
+$('#bk').addEventListener('click',e=>{if(wrIn&&!fromRoom&&!$('#write').hidden){e.preventDefault();wrList()}});
 function wrList(){const L=SMA[mod].written;if(!L){location.replace('#study');return}
+ if(wrPick){const w=wrPick;wrPick=null;return wrPlan(w)}
  wrPut(`<h1>Module ${mod} written answers</h1><p class="wsub">Plan the points, write a short answer, then mark it against the key points.</p>
  <div class="wl">${[...L].sort((a,b)=>wrDue(b)-wrDue(a)).map(w=>{const x=WR[w.n];return`<button data-n="${w.n}"><b>${w.t}</b><small>Question ${w.n}, ${w.pg}${x?.of?'. '+wrWhen(w):''}</small>${x?.of?`<em>${x.got}/${x.of}</em>`:''}</button>`}).join('')}</div>`,true);
  $('#write').querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>wrPlan(L.find(w=>w.n===b.dataset.n)))}
@@ -719,12 +739,12 @@ function wrMark(w,txt){const N=w.k.length,on=new Set();
  <div class="wps">${w.k.map((p,j)=>`<button class="wp wtk" data-j="${j}" aria-pressed="false"><span>${p[0]}</span><small>${p[1]}</small></button>`).join('')}</div>
  <details class="wbox" style="margin:0 0 16px"><summary>See an example answer</summary>${w.a.map(p=>`<p>${p}</p>`).join('')}<p style="color:#5c574c">This is a short version in plain words. The book's suggested answer is on ${w.ans}.</p></details><div class="wft"><button class="go" id="wd">I covered none of them</button></div>`);
  const d=$('#wd');$('#write').querySelectorAll('.wtk').forEach((b,j)=>b.onclick=()=>{on.has(j)?on.delete(j):on.add(j);b.setAttribute('aria-pressed',on.has(j));d.textContent=on.size?`Save ${on.size} of ${N}`:'I covered none of them'});
- d.onclick=()=>{const miss=w.k.map((_,j)=>j).filter(j=>!on.has(j));WR[w.n]={got:on.size,of:N,miss,d:today()+(miss.length?miss.length*2>N?1:3:14),...(txt?{txt}:{})};wrSave();wrDone(w)}}
-function wrDone(w){const x=WR[w.n],L=SMA[mod].written,nx=L.find(y=>y!==w&&wrDue(y))||L.find(y=>!WR[y.n]?.of);
- wrPut(`<h1>${x.got} of ${x.of} points covered</h1><p class="wsub">${x.miss.length?`This question comes back ${x.d-today()===1?'tomorrow':'in '+(x.d-today())+' days'}. Work on ${x.miss.length===1?'this point':'these points'} first.`:'You covered everything. It comes back in 14 days to check it stuck.'}</p>
+ d.onclick=()=>{const first=!WR[w.n]?.of,miss=w.k.map((_,j)=>j).filter(j=>!on.has(j));WR[w.n]={got:on.size,of:N,miss,d:today()+(miss.length?miss.length*2>N?1:3:14),...(txt?{txt}:{})};wrSave();wrDone(w,first)}}
+function wrDone(w,first){const[pb,pm]=RM.prize('write',first),x=WR[w.n],L=SMA[mod].written,nx=L.find(y=>y!==w&&wrDue(y))||L.find(y=>!WR[y.n]?.of);
+ wrPut(`<h1>${x.got} of ${x.of} points covered</h1><p class="wsub">${x.miss.length?`This question comes back ${x.d-today()===1?'tomorrow':'in '+(x.d-today())+' days'}. Work on ${x.miss.length===1?'this point':'these points'} first.`:'You covered everything. It comes back in 14 days to check it stuck.'}</p>${pm&&pm.replace('class="won"','class="won" style="margin:14px 0 0"')}
  <div class="wps">${x.miss.map(j=>`<div class="wp"><span>${w.k[j][0]}</span><small>${w.k[j][1]}</small></div>`).join('')}</div><div class="wbox y" style="margin:0 0 16px">${w.tip}</div>
- <div class="wft">${nx?'<button class="go" id="wn">Next question</button>':''}<button class="go alt" id="wa">All questions</button></div>`);
- if(nx)$('#wn').onclick=()=>wrPlan(nx);$('#wa').onclick=wrList}
+ <div class="wft">${pb||(nx?'<button class="go" id="wn">Next question</button>':'')}<button class="go alt" id="wa">All questions</button></div>`);
+ if(nx&&!pb)$('#wn').onclick=()=>wrPlan(nx);$('#wa').onclick=()=>{fromRoom=false;route()}}
 
 /* ---------- worksheets: fill in a table step by step, with its own number pad ----------
    Saved under mg.ws: {worksheet id: {got, of: cells right first time and cells in all from the last full go, run: the go in progress
@@ -781,9 +801,9 @@ function wsStep(w){const x=WS[w.id],R=x.run,S=w.steps[R.i],V=R.v[R.i]??=S.rows.m
 let wsKey=null;addEventListener('keydown',e=>{if($('#sheet').hidden||!$('#wpad .wky')||e.metaKey||e.ctrlKey||e.target.closest?.('#bar'))return;const k={Backspace:'del','-':'neg',Enter:'next',Tab:'next'}[e.key]||(/^[0-9.]$/.test(e.key)?e.key:'');if(k){e.preventDefault();wsKey(k)}});
 function wsAsk(w,n){if(n>=w.ask.length)return wsDone(w);const[pg,ask,opts,why]=w.ask[n];
  tapRun($('#sheet'),`<div class="hd"><span>${w.t}, question ${n+1} of ${w.ask.length}</span></div>`,'var(--bl)',{ask,opts,why,pg},()=>{},()=>wsAsk(w,n+1))}
-function wsDone(w){const x=WS[w.id],F=Object.values(x.run.first);x.got=F.reduce((a,f)=>a+f[0],0);x.of=F.reduce((a,f)=>a+f[1],0);
+function wsDone(w){const x=WS[w.id],[pb,pm]=RM.prize('sheet',!x.of),F=Object.values(x.run.first);x.got=F.reduce((a,f)=>a+f[0],0);x.of=F.reduce((a,f)=>a+f[1],0);
  const L=w.steps.map((s,i)=>`<li>${s.t}: ${x.run.first[i][0]} of ${x.run.first[i][1]}</li>`).join('');delete x.run;wsSave();
- $('#sheet').innerHTML=scr('var(--bl)',`<div class="qc"><p class="q">${x.got} of ${x.of}. <span>Cells right first time.</span></p><ul class="wfa" style="margin-top:14px">${L}</ul></div><div class="pan" style="margin-top:auto"><button class="go" id="wsr">Do it again</button><a class="go alt" href="#study">Back to study</a></div>`);$('#wsr').onclick=()=>wsOpen(w)}
+ $('#sheet').innerHTML=scr('var(--bl)',`<div class="qc"><p class="q">${x.got} of ${x.of}. <span>Cells right first time.</span></p><ul class="wfa" style="margin-top:14px">${L}</ul></div>${pm}<div class="pan" style="margin-top:auto">${pb}<button class="go${pb?' alt':''}" id="wsr">Do it again</button><a class="go alt" href="#study">Back to study</a></div>`);$('#wsr').onclick=()=>wsOpen(w)}
 
 /* ---------- index ---------- */
 const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
