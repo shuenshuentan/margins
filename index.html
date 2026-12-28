@@ -245,13 +245,13 @@ main{max-width:480px}
 <section id="more" class="view" hidden></section>
 
 <script>const SMA=[];</script>
-<script src="content/sma-1.js?v=20"></script>
-<script src="content/sma-2.js?v=20"></script>
-<script src="content/sma-3.js?v=20"></script>
-<script src="content/sma-4.js?v=20"></script>
-<script src="content/sma-5.js?v=20"></script>
-<script src="content/sma-6.js?v=20"></script>
-<script src="rooms.js?v=20"></script>
+<script src="content/sma-1.js?v=21"></script>
+<script src="content/sma-2.js?v=21"></script>
+<script src="content/sma-3.js?v=21"></script>
+<script src="content/sma-4.js?v=21"></script>
+<script src="content/sma-5.js?v=21"></script>
+<script src="content/sma-6.js?v=21"></script>
+<script src="rooms.js?v=21"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -626,10 +626,10 @@ function drillShow(){if(di>=DRILLS.length){const b=store.get(bestKey(),0);if(sco
 const STOP=new Set('a an and are as at be by can do does for from has have how in is it its of on or should that the their this to was what when which who why will with would you your company business organisation organization management manager explain describe identify discuss most best following over into about than then they them there these those not but also very'.split(' '));
 function ixRender(){const s=$('#q').value.toLowerCase().trim(),ws=s.replace(/[^a-z0-9&\s-]/g,' ').split(/\s+/).filter(w=>w.length>1&&!STOP.has(w));
  const hay=r=>(r[0]+' '+r[1]+' '+r[3]).toLowerCase(),stem=w=>w.length>4?w.replace(/(ing|ers|er|es|s|ed)$/,''):w;
- const rows=!s?IX.filter(r=>r[4]===mod):ws.length?IX.map(r=>{const h=hay(r);let n=h.includes(s)?99:0;ws.forEach(w=>{if(h.includes(stem(w)))n+=w.length>3?2:1});return[r,n]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
+ const rows=!s?IX.filter(r=>r[4]===mod):ws.length?IX.map(r=>{const h=hay(r);const W=x=>(' '+x.replace(/[^a-z0-9&]+/g,' ')+' ');let n=W(h).includes(W(s))?200:h.includes(s)?s.length>3?99:1:0;ws.forEach(w=>{if(W(h).includes(' '+w+' '))n+=5;else if(h.includes(stem(w)))n+=w.length>3?2:1});if(W(r[1].toLowerCase()).includes(W(s)))n+=50;return[r,n]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]):[];
  $('#ixN').textContent=s?rows.length+' of '+IX.length+' topics, all modules':`Module ${mod}: ${rows.length} topics. Search covers all six modules.`;
  const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
- $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${s?'M'+r[4]+' · ':''}${esc(r[0])}</em><span class="pg">${r[2]}</span></li>`).join('')}
+ $('#ix').innerHTML=rows.map(r=>`<li><b>${esc(r[1])}${r[3]?' · '+esc(r[3]):''}</b><em>${[s&&'Module '+r[4],esc(r[0])].filter(Boolean).join(' · ')}</em><span class="pg">${r[2]}</span></li>`).join('')}
 $('#q').oninput=ixRender;
 
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
